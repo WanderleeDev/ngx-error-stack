@@ -1,8 +1,23 @@
-import { Directive, ElementRef, computed, inject, input, signal } from '@angular/core';
+import { Directive, ElementRef, Renderer2, computed, inject, input, signal } from '@angular/core';
 import { ErrorSummaryItem } from '../models/error-stack.models';
 import { injectErrorStackConfig } from '../tokens/error-stack.token';
 import { findFocusableElement, isFocusedWithin } from '../utils/focus.util';
 import { resolveControlLabel } from '../utils/label.util';
+
+const DEFAULT_SUBMIT_ANNOUNCEMENT = (errorCount: number): string =>
+  errorCount === 1 ? 'The form has 1 error' : `The form has ${errorCount} errors`;
+
+const VISUALLY_HIDDEN_STYLES: Readonly<Record<string, string>> = {
+  position: 'absolute',
+  width: '1px',
+  height: '1px',
+  padding: '0',
+  margin: '-1px',
+  overflow: 'hidden',
+  clip: 'rect(0, 0, 0, 0)',
+  'white-space': 'nowrap',
+  border: '0',
+};
 
 /** A currently visible error exposed by a registered control. */
 export interface NgxErrorControlError {
@@ -44,8 +59,16 @@ export interface NgxErrorControlRef {
 })
 export class NgxErrorFormDirective {
   private readonly host = inject<ElementRef<HTMLFormElement>>(ElementRef);
+  private readonly renderer = inject(Renderer2);
   private readonly config = injectErrorStackConfig();
   private readonly controls = signal<readonly NgxErrorControlRef[]>([]);
+
+  /**
+   * Hidden polite live region that announces how many errors are visible
+   * after a submit. Created up front (empty) so screen readers announce the
+   * text change; disabled with `submitAnnouncement: false`.
+   */
+  private readonly liveRegion: HTMLElement | null;
 
   /** Whether the form has been submitted since the last `resetSubmission()`. */
   readonly submitted = signal(false);
@@ -94,6 +117,22 @@ export class NgxErrorFormDirective {
    */
   readonly preventDefault = input(true);
 
+  constructor() {
+    if (this.config.submitAnnouncement === false) {
+      this.liveRegion = null;
+      return;
+    }
+    const region = this.renderer.createElement('div') as HTMLElement;
+    this.renderer.setAttribute(region, 'role', 'status');
+    this.renderer.setAttribute(region, 'aria-live', 'polite');
+    this.renderer.setAttribute(region, 'aria-atomic', 'true');
+    for (const [property, value] of Object.entries(VISUALLY_HIDDEN_STYLES)) {
+      this.renderer.setStyle(region, property, value);
+    }
+    this.renderer.appendChild(this.host.nativeElement, region);
+    this.liveRegion = region;
+  }
+
   /**
    * Registers a control so submit can focus the first invalid one.
    * @internal
@@ -110,14 +149,35 @@ export class NgxErrorFormDirective {
 
     this.submitted.set(true);
 
-    if (!this.config.focusFirstInvalidOnSubmit) return;
-
-    queueMicrotask(() => this.focusFirstInvalid());
+    queueMicrotask(() => {
+      if (this.config.focusFirstInvalidOnSubmit) {
+        this.focusFirstInvalid();
+      }
+      this.announceSubmitErrors();
+    });
   }
 
   /** Clears the submitted state. Called automatically on the native `reset` event. */
   resetSubmission(): void {
     this.submitted.set(false);
+    if (this.liveRegion) {
+      this.renderer.setProperty(this.liveRegion, 'textContent', '');
+    }
+  }
+
+  private announceSubmitErrors(): void {
+    const region = this.liveRegion;
+    if (!region) return;
+
+    const errorCount = this.visibleErrors().length;
+    const announcement = this.config.submitAnnouncement;
+    const message =
+      errorCount === 0
+        ? ''
+        : typeof announcement === 'function'
+          ? announcement(errorCount)
+          : DEFAULT_SUBMIT_ANNOUNCEMENT(errorCount);
+    this.renderer.setProperty(region, 'textContent', message);
   }
 
   /** @internal */

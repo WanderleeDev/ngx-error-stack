@@ -22,6 +22,7 @@ export const DEFAULT_ERROR_STACK_CONFIG: ResolvedErrorStackConfig = {
   errorDisplay: 'first',
   errorComponent: null,
   errorLiveRegion: 'per-error',
+  submitAnnouncement: true,
 };
 
 /**
@@ -73,6 +74,8 @@ export function provideErrorStack(config: ErrorStackConfig = {}): EnvironmentPro
     errorLiveRegion:
       config.errorLiveRegion ??
       (resolvedErrorDisplay === 'all' ? 'container' : 'per-error'),
+    submitAnnouncement:
+      config.submitAnnouncement ?? DEFAULT_ERROR_STACK_CONFIG.submitAnnouncement,
   };
 
   return makeEnvironmentProviders([

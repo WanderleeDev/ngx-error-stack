@@ -14,4 +14,5 @@ export * from './lib/services/error-resolver.service';
 export * from './lib/directives/error-form.directive';
 export * from './lib/utils/error-dom.controller';
 export * from './lib/utils/focus.util';
+export * from './lib/utils/group.util';
 export * from './lib/utils/label.util';

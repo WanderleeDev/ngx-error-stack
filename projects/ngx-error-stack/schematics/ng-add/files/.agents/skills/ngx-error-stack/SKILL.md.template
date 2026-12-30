@@ -44,6 +44,12 @@ provideErrorStack({
 }
 ```
 
+## Accessibility
+
+- **Radio/checkbox groups:** wrap native radios or checkboxes in a group container (`<fieldset>` with `<legend>`, `[role="radiogroup"]` or `[role="group"]`) and put `ngxErrorControl` on the controls. The first control in the group owns the error node and the group-level ARIA (`aria-invalid` / `aria-describedby` on the container, error node injected after it); the remaining controls stay passive, so there are no duplicate messages or per-radio ARIA. Do not hand-wire ARIA on the individual radios.
+- **Submit announcement:** `<form ngxErrorForm>` injects a hidden `role="status"` polite live region that announces how many errors are visible on submit. Customize the text with `provideErrorStack({ submitAnnouncement: (count) => '...' })` (use it for i18n) or disable it with `submitAnnouncement: false`.
+- **Required fields** get `aria-required="true"` automatically when they have a `required` validator. Do not duplicate it manually.
+
 ## Internationalization (i18n)
 
 Internationalization is external to the library: the default catalog is a plain set of messages, and you translate or replace it through `provideErrorStack({ messages })`. Do not expect `@angular/localize` to translate the library defaults automatically.

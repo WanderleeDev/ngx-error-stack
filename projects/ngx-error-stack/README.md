@@ -382,6 +382,7 @@ export interface ErrorStackConfig {
   errorDisplay?: 'first' | 'all'; // default: 'first'
   errorComponent?: NgxErrorComponentType | null; // custom error component
   errorLiveRegion?: 'per-error' | 'container'; // default: 'container' with 'all', 'per-error' with 'first'
+  submitAnnouncement?: boolean | ((errorCount: number) => string); // default: true
 }
 ```
 
@@ -389,14 +390,17 @@ export interface ErrorStackConfig {
 - `defaultErrorClass` accepts several classes separated by spaces, e.g. `'text-sm text-red-600'`.
 - `errorComponent` replaces the built-in error nodes injected by `[ngxErrorControl]`; see [Custom error component](#custom-error-component).
 - `errorLiveRegion` controls how several visible errors are announced. The default is `'container'` when `errorDisplay: 'all'` (one `role="alert"` node holding one message child per error) and `'per-error'` when `errorDisplay: 'first'`. `'container'` only affects the built-in error nodes, not a custom `errorComponent`.
+- `submitAnnouncement` controls the hidden `role="status"` live region injected inside `<form ngxErrorForm>`: on submit it announces how many errors are visible (`The form has N errors`). Pass a function to customize the text (e.g. for i18n) or `false` to disable it.
 
 ## Accessibility
 
 - Error nodes have `role="alert"` (an assertive live region). With `errorDisplay: 'all'` the messages are wrapped by default in a single `role="alert"` container (announced as one block, `aria-describedby` points to one id). Set `errorLiveRegion: 'per-error'` to keep one `role="alert"` node per message with its own id — useful to link individual errors from a custom summary.
 - Fields with a `required` validator get `aria-required="true"` while the field is required (the attribute is restored or removed only when the library owns it).
+- **Group controls (radios / checkboxes):** when native `<input type="radio">` or `<input type="checkbox">` controls carrying `ngxErrorControl` live inside a group container (`<fieldset>`, `[role="radiogroup"]` or `[role="group"]`), the group owns the ARIA and the error node: `aria-invalid` / `aria-describedby` are set on the group element, a single error node is injected after it, and the other controls in the group stay passive (no duplicate messages, no per-radio ARIA). The `<legend>` is used as the label in `visibleErrors()`, and submit focuses the first focusable control inside the group. Controls outside a group container keep the regular per-control behaviour.
 - `ngxErrorControl` sets `aria-invalid="true"` and adds its error node id(s) to `aria-describedby` while errors are visible, then removes only its own ids. Existing tokens and dynamic `[attr.aria-describedby]` / `[attr.aria-invalid]` bindings are preserved.
 - `ngxErrorForm` prevents the native form submission (page reload) by default, including on plain `<form ngxErrorForm>` elements without `[formRoot]`. Use `[preventDefault]="false"` to keep the native submit. It also focuses and scrolls to the first invalid control on submit, skipping non-focusable controls and falling back to focusable descendants. Scrolling uses `behavior: 'auto'`, so the animation (and `prefers-reduced-motion` handling) is decided by your CSS `scroll-behavior`, not by the library.
 - `ngxErrorForm` clears the submitted state automatically on the native `reset` event; call `errForm.resetSubmission()` when resetting programmatically (`form.reset()`).
+- On submit, `ngxErrorForm` announces the number of visible errors through a hidden polite live region (`role="status"`), so screen-reader users get form-level feedback even when focus moves. Customize with `submitAnnouncement: (count) => '...'` or disable with `submitAnnouncement: false`.
 
 ## API
 

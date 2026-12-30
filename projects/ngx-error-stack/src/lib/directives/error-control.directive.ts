@@ -21,6 +21,8 @@ import {
   findFocusableElement,
   injectErrorStackConfig,
   isFocusedWithin,
+  isPassiveGroupControl,
+  resolveGroupOwner,
   shouldDisplayError,
   toFieldState,
 } from 'ngx-error-stack/core';
@@ -58,7 +60,19 @@ export class NgxErrorControlDirective {
   /** Optional submit flag; falls back to the ancestor `ngxErrorForm` directive. */
   readonly submitted = input<boolean | undefined>(undefined);
 
-  private readonly dom: NgxErrorDomController;
+  /**
+   * For native radios/checkboxes inside a group container (`fieldset`,
+   * `[role="radiogroup"]`, `[role="group"]`) the group owns the ARIA and the
+   * error node; other controls in the same group stay passive.
+   */
+  private readonly groupOwner = resolveGroupOwner(this.host.nativeElement);
+  private readonly passiveGroupControl = isPassiveGroupControl(this.host.nativeElement);
+
+  private readonly dom: NgxErrorDomController | null = null;
+
+  private get target(): HTMLElement {
+    return this.groupOwner ?? this.host.nativeElement;
+  }
 
   private readonly state = computed<FieldStateLike | null>(() => {
     const explicit = this.field();
@@ -74,15 +88,16 @@ export class NgxErrorControlDirective {
 
   /** All visible errors for this control (independent of `errorDisplay`). */
   private readonly visibleErrors = computed<readonly NgxErrorControlError[]>(() => {
+    const dom = this.dom;
     const state = this.state();
-    if (!state) return [];
+    if (!dom || !state) return [];
     if (!shouldDisplayError(state, this.config.showOn, this.isSubmitted())) return [];
 
     const errors = state.errors();
     if (!errors.length) return [];
 
     return this.resolver.resolveAll(errors).map((entry, index) => ({
-      errorId: this.dom.errorIdForIndex(index),
+      errorId: dom.errorIdForIndex(index),
       kind: entry.kind,
       message: entry.message,
     }));
@@ -95,8 +110,15 @@ export class NgxErrorControlDirective {
   });
 
   constructor() {
+    if (this.passiveGroupControl) {
+      // Another control in the same group already renders the errors and
+      // wires the group ARIA.
+      return;
+    }
+
+    const target = this.target;
     this.dom = new NgxErrorDomController(
-      this.host.nativeElement,
+      target,
       this.renderer,
       this.config.defaultErrorClass,
       undefined,
@@ -111,7 +133,7 @@ export class NgxErrorControlDirective {
 
     if (this.formDirective) {
       const unregister = this.formDirective.registerControl({
-        element: this.host.nativeElement,
+        element: target,
         isInvalid: () => this.state()?.invalid() ?? false,
         focus: () => this.focusHost(),
         getVisibleErrors: () => this.visibleErrors(),
@@ -119,15 +141,15 @@ export class NgxErrorControlDirective {
       this.destroyRef.onDestroy(unregister);
     }
 
-    effect(() => this.dom.render(this.errorTexts()));
-    effect(() => this.dom.applyAriaRequired(this.state()?.required?.() ?? false));
-    afterEveryRender(() => this.dom.syncAria());
+    effect(() => this.dom?.render(this.errorTexts()));
+    effect(() => this.dom?.applyAriaRequired(this.state()?.required?.() ?? false));
+    afterEveryRender(() => this.dom?.syncAria());
 
-    this.destroyRef.onDestroy(() => this.dom.destroy());
+    this.destroyRef.onDestroy(() => this.dom?.destroy());
   }
 
   private focusHost(): void {
-    const host = this.host.nativeElement;
+    const host = this.target;
     const formField = this.formField;
 
     if (formField && typeof formField.focus === 'function') {

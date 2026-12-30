@@ -18,6 +18,12 @@ export function resolveControlLabel(element: HTMLElement): string | null {
     if (text) return text;
   }
 
+  const directLegend = Array.from(element.children).find(
+    (child) => child.tagName.toLowerCase() === 'legend',
+  );
+  const legendText = directLegend?.textContent?.trim();
+  if (legendText) return legendText;
+
   const id = element.id;
   if (id) {
     const doc = element.ownerDocument;

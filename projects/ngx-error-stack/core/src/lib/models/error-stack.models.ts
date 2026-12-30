@@ -47,6 +47,16 @@ export interface ErrorStackConfig {
    * `errorComponent` custom.
    */
   errorLiveRegion?: 'per-error' | 'container';
+  /**
+   * Anuncio para lectores de pantalla tras enviar un formulario con errores
+   * visibles. La librería inyecta una región `role="status"` oculta dentro del
+   * `<form ngxErrorForm>` y escribe el número de errores al hacer submit.
+   * - `true` (default): mensaje incorporado (`The form has N errors`).
+   * - función: devuelve tu propio texto a partir del número de errores
+   *   (ideal para i18n).
+   * - `false`: desactiva la región live.
+   */
+  submitAnnouncement?: boolean | ((errorCount: number) => string);
 }
 
 /** Minimal structural shape of a Standard Schema issue attached by Signal Forms. */

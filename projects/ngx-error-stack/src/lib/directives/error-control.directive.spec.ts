@@ -125,6 +125,31 @@ class RequiredAriaHostComponent {
   });
 }
 
+@Component({
+  imports: [FormField, NgxErrorFormDirective, NgxErrorControlDirective],
+  template: `
+    <form ngxErrorForm>
+      <fieldset id="plan-group">
+        <legend>Plan</legend>
+        <label>
+          <input type="radio" value="basic" [formField]="profileForm.plan" ngxErrorControl />
+          Básico
+        </label>
+        <label>
+          <input type="radio" value="pro" [formField]="profileForm.plan" ngxErrorControl />
+          Pro
+        </label>
+      </fieldset>
+    </form>
+  `,
+})
+class RadioGroupHostComponent {
+  readonly model = signal({ plan: '' });
+  readonly profileForm = form(this.model, (path) => {
+    required(path.plan, { message: 'Elige un plan' });
+  });
+}
+
 let customErrorInstances = 0;
 
 @Component({
@@ -770,6 +795,50 @@ describe('NgxErrorControlDirective', () => {
       fixture.detectChanges();
 
       expect(input.getAttribute('aria-required')).toBe('true');
+    });
+  });
+
+  describe('radio group', () => {
+    it('renders one error node after the fieldset and wires ARIA on the group, not on each radio', () => {
+      TestBed.configureTestingModule({ providers: [provideErrorStack()] });
+      const fixture = TestBed.createComponent(RadioGroupHostComponent);
+      fixture.detectChanges();
+
+      const group = fixture.nativeElement.querySelector('#plan-group') as HTMLFieldSetElement;
+      const radios = Array.from(
+        fixture.nativeElement.querySelectorAll('input[type="radio"]'),
+      ) as HTMLInputElement[];
+      expect(radios.every((radio) => !radio.hasAttribute('aria-describedby'))).toBe(true);
+
+      fixture.componentInstance.profileForm.plan().markAsTouched();
+      fixture.detectChanges();
+
+      const alerts = fixture.nativeElement.querySelectorAll('span[role="alert"]');
+      expect(alerts).toHaveLength(1);
+      expect(alerts[0].textContent).toBe('Elige un plan');
+      expect(alerts[0].previousElementSibling).toBe(group);
+      expect(group.getAttribute('aria-invalid')).toBe('true');
+      expect(group.getAttribute('aria-describedby')).toBe(alerts[0].id);
+      expect(radios.every((radio) => !radio.hasAttribute('aria-invalid'))).toBe(true);
+
+      const form = fixture.debugElement
+        .query(By.directive(NgxErrorFormDirective))
+        .injector.get(NgxErrorFormDirective);
+      expect(form.visibleErrors().map((error) => error.label)).toEqual(['Plan']);
+    });
+
+    it('focuses the first radio of the group on submit', async () => {
+      TestBed.configureTestingModule({ providers: [provideErrorStack()] });
+      const fixture = TestBed.createComponent(RadioGroupHostComponent);
+      fixture.detectChanges();
+
+      const formElement = fixture.nativeElement.querySelector('form') as HTMLFormElement;
+      formElement.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await fixture.whenStable();
+      await Promise.resolve();
+
+      const radios = fixture.nativeElement.querySelectorAll('input[type="radio"]');
+      expect(document.activeElement).toBe(radios[0]);
     });
   });
 

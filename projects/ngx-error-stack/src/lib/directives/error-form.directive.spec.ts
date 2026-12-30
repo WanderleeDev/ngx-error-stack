@@ -312,6 +312,62 @@ describe('NgxErrorFormDirective', () => {
     });
   });
 
+  describe('submit announcement', () => {
+    function liveRegion(fixture: ComponentFixture<unknown>): HTMLElement | null {
+      return fixture.nativeElement.querySelector('form [role="status"][aria-live="polite"]');
+    }
+
+    it('announces the number of visible errors in a polite live region on submit', async () => {
+      TestBed.configureTestingModule({ providers: [provideErrorStack()] });
+      const fixture = TestBed.createComponent(FormHostComponent);
+      fixture.detectChanges();
+
+      const region = liveRegion(fixture);
+      expect(region).not.toBeNull();
+      expect(region!.textContent).toBe('');
+
+      await submit(fixture);
+      expect(region!.textContent).toBe('The form has 2 errors');
+
+      fixture.componentInstance.errForm().resetSubmission();
+      expect(region!.textContent).toBe('');
+    });
+
+    it('uses the built-in singular message for one error', async () => {
+      TestBed.configureTestingModule({ providers: [provideErrorStack()] });
+      const fixture = TestBed.createComponent(FormHostComponent);
+      fixture.componentInstance.model.set({ name: 'Ada', email: '' });
+      fixture.detectChanges();
+
+      await submit(fixture);
+      expect(liveRegion(fixture)!.textContent).toBe('The form has 1 error');
+    });
+
+    it('supports a custom announcement formatter', async () => {
+      TestBed.configureTestingModule({
+        providers: [
+          provideErrorStack({ submitAnnouncement: (count) => `Hay ${count} errores` }),
+        ],
+      });
+      const fixture = TestBed.createComponent(FormHostComponent);
+      fixture.detectChanges();
+
+      await submit(fixture);
+      expect(liveRegion(fixture)!.textContent).toBe('Hay 2 errores');
+    });
+
+    it('does not create the live region when disabled', async () => {
+      TestBed.configureTestingModule({
+        providers: [provideErrorStack({ submitAnnouncement: false })],
+      });
+      const fixture = TestBed.createComponent(FormHostComponent);
+      fixture.detectChanges();
+
+      await submit(fixture);
+      expect(liveRegion(fixture)).toBeNull();
+    });
+  });
+
   describe('auto-focus on submit', () => {
     it('focuses and scrolls to the first invalid control in DOM order', async () => {
       TestBed.configureTestingModule({ providers: [provideErrorStack()] });
