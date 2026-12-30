@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "NgxErrorStackNgAdd",
+  "title": "ngx-error-stack ng-add options",
+  "type": "object",
+  "description": "Configures ngx-error-stack in the application config and generates the AI agent skill file.",
+  "properties": {
+    "showOn": {
+      "type": "string",
+      "enum": ["touched", "dirty", "touched-or-submit", "submit", "immediate"],
+      "default": "touched-or-submit",
+      "description": "Default strategy that controls when validation errors become visible.",
+      "x-prompt": {
+        "type": "list",
+        "message": "When should validation errors be displayed?",
+        "items": [
+          {
+            "value": "touched-or-submit",
+            "label": "After touching the field or submitting the form (recommended)"
+          },
+          { "value": "touched", "label": "After touching the field" },
+          { "value": "dirty", "label": "After changing the field" },
+          { "value": "submit", "label": "Only after submitting the form" },
+          { "value": "immediate", "label": "Immediately" }
+        ]
+      }
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

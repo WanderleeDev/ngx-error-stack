@@ -1,0 +1,41 @@
+{
+  "name": "ngx-error-stack",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "npm run build:lib && ng serve demo",
+    "build": "npm run build:lib && npm run build:schematics",
+    "build:lib": "ng build ngx-error-stack",
+    "build:demo": "npm run build && ng build demo",
+    "build:schematics": "tsc -p projects/ngx-error-stack/tsconfig.schematics.json && node tools/copy-schematics-assets.mjs",
+    "watch": "ng build ngx-error-stack --watch --configuration development",
+    "test": "npm run build:lib && ng test ngx-error-stack --watch=false",
+    "test:demo": "npm run build:lib && ng test demo --watch=false",
+    "test:schematics": "npm run build && node --test tools/schematics.test.mjs",
+    "test:all": "npm test && npm run test:schematics && npm run test:demo",
+    "pack": "npm run build && npm pack ./dist/ngx-error-stack"
+  },
+  "private": true,
+  "packageManager": "npm@11.19.1",
+  "dependencies": {
+    "@angular/common": "^21.2.0",
+    "@angular/compiler": "^21.2.0",
+    "@angular/core": "^21.2.0",
+    "@angular/forms": "^21.2.0",
+    "@angular/platform-browser": "^21.2.0",
+    "@angular/router": "^21.2.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^21.2.34",
+    "@angular/cli": "^21.2.34",
+    "@angular/compiler-cli": "^21.2.0",
+    "jsdom": "^28.0.0",
+    "ng-packagr": "^21.2.0",
+    "prettier": "^3.8.1",
+    "typescript": "~5.9.2",
+    "vitest": "^4.0.8",
+    "zod": "^4.6.6"
+  }
+}

@@ -1,0 +1,254 @@
+<header class="site-header">
+  <div class="page header-inner">
+    <a class="brand" href="#top" aria-label="ngx-error-stack, inicio">
+      <span class="brand-mark" aria-hidden="true">!</span>
+      <span class="brand-name">ngx-error-stack</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Secciones">
+      <a href="#demo">Demo</a>
+      <a href="#uso">Uso</a>
+      <a href="#estrategias">Estrategias</a>
+      <a href="#api">API</a>
+      <a href="#roadmap">Roadmap</a>
+    </nav>
+
+    <span class="version-badge">v1.0.0</span>
+
+    <button
+      type="button"
+      class="theme-toggle"
+      (click)="toggleTheme()"
+      [attr.aria-label]="isLight() ? 'Activar modo oscuro' : 'Activar modo claro'"
+      [attr.aria-pressed]="isLight()"
+      [title]="isLight() ? 'Modo oscuro' : 'Modo claro'"
+    >
+      @if (isLight()) {
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path
+            d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      } @else {
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4" />
+          <path
+            d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+            stroke-linecap="round"
+          />
+        </svg>
+      }
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero page">
+    <div class="hero-badges">
+      <span class="tag">Angular 21.2+ / 22</span>
+      <span class="tag">Signal Forms</span>
+      <span class="tag">Zod / Standard Schema</span>
+      <span class="tag">Zoneless</span>
+      <span class="tag">Tailwind v4 ready</span>
+    </div>
+
+    <h1>Errores de validación <span class="gradient-text">sin boilerplate</span></h1>
+
+    <p class="hero-lead">
+      Motor de errores accesible y <em>signal-first</em> para <strong>Angular Signal Forms</strong>.
+      Configurado con un solo <code>ng add</code>: mensajes centralizados, ARIA automático y foco en
+      el primer campo inválido al enviar.
+    </p>
+
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#demo">Probar la demo</a>
+      <a class="btn btn-ghost" href="#uso">Ver cómo se usa</a>
+    </div>
+
+    <div class="install-box">
+      <span class="install-prompt" aria-hidden="true">$</span>
+      <code>{{ installCommand }}</code>
+      <button type="button" class="copy-btn" (click)="copyInstall()">
+        {{ copied() ? 'Copiado' : 'Copiar' }}
+      </button>
+    </div>
+  </section>
+
+  <section class="page section" aria-label="Características">
+    <div class="features-grid">
+      @for (feature of features; track feature.title) {
+        <article class="feature-card">
+          <span class="feature-icon" aria-hidden="true">{{ feature.icon }}</span>
+          <h3>{{ feature.title }}</h3>
+          <p>{{ feature.description }}</p>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section id="demo" class="page section">
+    <p class="eyebrow">Demo interactiva</p>
+    <h2>Prueba cada estrategia en vivo</h2>
+    <p class="section-lead">
+      Cambia <code>showOn</code>, <code>errorDisplay</code> o el tipo de validación (nativa o Zod) y
+      envía el formulario. Los errores se inyectan solos, el ARIA se conecta y el foco salta al
+      primer campo inválido.
+    </p>
+
+    <demo-playground />
+  </section>
+
+  <section id="uso" class="page section">
+    <p class="eyebrow">Guía rápida</p>
+    <h2>Así se usa</h2>
+    <p class="section-lead">
+      Tres piezas y cero plantillas de error manuales: configura, escribe tu Signal Form y añade
+      <code>ngxErrorControl</code> a cada input.
+    </p>
+
+    <div class="tabs" role="tablist" aria-label="Ejemplos de uso">
+      @for (tab of tabs; track tab.id) {
+        <button
+          type="button"
+          role="tab"
+          class="tab"
+          [class.active]="activeTab() === tab.id"
+          [attr.aria-selected]="activeTab() === tab.id"
+          (click)="activeTab.set(tab.id)"
+        >
+          {{ tab.label }}
+        </button>
+      }
+    </div>
+
+    <div class="code-block">
+      <pre><code>{{ activeSnippet() }}</code></pre>
+    </div>
+
+    @for (tab of tabs; track tab.id) {
+      @if (activeTab() === tab.id) {
+        <p class="code-note">{{ tab.note }}</p>
+      }
+    }
+  </section>
+
+  <section id="estrategias" class="page section">
+    <p class="eyebrow">Configuración</p>
+    <h2>Estrategias de visualización</h2>
+    <p class="section-lead">
+      Elige cuándo aparecen los errores con <code>provideErrorStack(&#123; showOn &#125;)</code>. El
+      valor por defecto es <code>touched-or-submit</code>.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">showOn</th>
+            <th scope="col">El error se muestra cuando…</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of strategyRows; track row.value) {
+            <tr>
+              <td>
+                <code>{{ row.value }}</code>
+                @if (row.badge) {
+                  <span class="inline-badge">{{ row.badge }}</span>
+                }
+              </td>
+              <td>{{ row.when }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="api" class="page section">
+    <p class="eyebrow">Referencia</p>
+    <h2>API pública</h2>
+    <p class="section-lead">
+      Todo se exporta desde el entry point principal <code>ngx-error-stack</code>.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Símbolo</th>
+            <th scope="col">Tipo</th>
+            <th scope="col">Descripción</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of apiRows; track row.symbol) {
+            <tr>
+              <td>
+                <code>{{ row.symbol }}</code>
+              </td>
+              <td>
+                <span class="kind-badge">{{ row.kind }}</span>
+              </td>
+              <td>{{ row.description }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="roadmap" class="page section">
+    <p class="eyebrow">Roadmap</p>
+    <h2>De MVP a v1.0</h2>
+
+    <ol class="roadmap">
+      @for (item of roadmap; track item.version) {
+        <li class="roadmap-item" [class.current]="item.status === 'current'">
+          <div class="roadmap-head">
+            <span class="roadmap-version">{{ item.version }}</span>
+            <span class="roadmap-status" [attr.data-status]="item.status">
+              @switch (item.status) {
+                @case ('done') {
+                  Listo
+                }
+                @case ('current') {
+                  Actual
+                }
+                @default {
+                  Planificado
+                }
+              }
+            </span>
+          </div>
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.description }}</p>
+        </li>
+      }
+    </ol>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="page footer-inner">
+    <p>
+      <strong>ngx-error-stack</strong> · Zero-boilerplate, accessible, signal-first validation error
+      engine for Angular Signal Forms.
+    </p>
+    <p class="footer-meta">MIT License · Angular 21.2+ / 22 · Construido con Angular CLI</p>
+  </div>
+</footer>

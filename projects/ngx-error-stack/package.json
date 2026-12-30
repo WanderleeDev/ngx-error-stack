@@ -1,0 +1,36 @@
+{
+  "name": "ngx-error-stack",
+  "version": "1.0.0",
+  "description": "Zero-boilerplate, accessible, signal-first validation error engine for Angular Signal Forms.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WanderleeDev/ngx-error-stack.git"
+  },
+  "bugs": {
+    "url": "https://github.com/WanderleeDev/ngx-error-stack/issues"
+  },
+  "homepage": "https://github.com/WanderleeDev/ngx-error-stack#readme",
+  "keywords": [
+    "angular",
+    "angular-signal-forms",
+    "signal-forms",
+    "validation",
+    "errors",
+    "forms",
+    "accessibility",
+    "aria",
+    "zoneless",
+    "tailwind"
+  ],
+  "peerDependencies": {
+    "@angular/core": "^21.2.0 || ^22.0.0",
+    "@angular/forms": "^21.2.0 || ^22.0.0"
+  },
+  "dependencies": {
+    "@angular-devkit/schematics": "^21.2.0 || ^22.0.0",
+    "tslib": "^2.3.0"
+  },
+  "sideEffects": false,
+  "schematics": "./schematics/collection.json"
+}

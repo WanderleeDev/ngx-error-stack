@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../dist/ngx-error-stack/schematics",
+    "rootDir": "schematics",
+    "module": "commonjs",
+    "moduleResolution": "node10",
+    "target": "ES2022",
+    "types": [],
+    "strict": true,
+    "skipLibCheck": true,
+    "declaration": false,
+    "importHelpers": false,
+    "sourceMap": false
+  },
+  "include": ["schematics/**/*.ts"]
+}
