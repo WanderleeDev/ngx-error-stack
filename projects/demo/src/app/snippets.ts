@@ -157,9 +157,6 @@ provideErrorStack({
 // La librería se encarga del ARIA y de los anuncios; tú solo configuras opciones:
 provideErrorStack({
   errorDisplay: 'all',
-  // 'container' (default con 'all'): un role="alert" con un hijo por error.
-  // 'per-error': un nodo role="alert" por mensaje (ids individuales).
-  errorLiveRegion: 'container',
   // Anuncio tras submit: true (default), false, o tu propio texto (i18n).
   submitAnnouncement: (count) =>
     count === 1 ? 'El formulario tiene 1 error' : \`El formulario tiene \${count} errores\`,

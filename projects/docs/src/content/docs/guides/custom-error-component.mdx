@@ -45,7 +45,7 @@ Your component **must** render an element with `[id]="errorId()"` and `role="ale
 
 ## Batch mode: one component for all errors
 
-If you prefer a single instance that receives every visible message (the custom-component counterpart of `errorLiveRegion: 'container'`), implement `NgxErrorComponentBatchContract` instead — declare a `messages` input and the library switches to batch mode automatically:
+If you prefer a single instance that receives every visible message (the custom-component counterpart of the built-in container used when `errorDisplay: 'all'`), implement `NgxErrorComponentBatchContract` instead — declare a `messages` input and the library switches to batch mode automatically:
 
 ```ts
 import { Component, input } from '@angular/core';
@@ -80,7 +80,7 @@ How batch mode behaves:
 - **One instance** is rendered no matter how many errors are visible; `messages()` holds every message in Signal Forms order and is updated on each change. The instance is destroyed when the last error hides.
 - **Ids are unique and never collide:** `errorId()` is the container id (e.g. `ngx-error-7`) and goes to `aria-describedby`; `errorIds()` holds one id per message with a 1-based suffix (`ngx-error-7-1`, `ngx-error-7-2`, ...) and matches what `visibleErrors()` exposes.
 - **The component must render `[id]="errorId()"` and `role="alert"` on its container.** Without `role="alert"` the messages are still associated via `aria-describedby`, but they are not announced as a live region when they appear.
-- The mode is detected from the component (`reflectComponentType` checks for a `messages` input); no configuration is needed. `errorLiveRegion` only applies to the built-in error nodes.
+- The mode is detected from the component (`reflectComponentType` checks for a `messages` input); no configuration is needed. The built-in container/per-error rendering only applies to the default error nodes.
 
 ## Styling the batch example
 

@@ -21,7 +21,6 @@ export const DEFAULT_ERROR_STACK_CONFIG: ResolvedErrorStackConfig = {
   messages: NGX_DEFAULT_ERROR_MESSAGES,
   errorDisplay: 'first',
   errorComponent: null,
-  errorLiveRegion: 'per-error',
   submitAnnouncement: true,
 };
 
@@ -69,11 +68,6 @@ export function provideErrorStack(config: ErrorStackConfig = {}): EnvironmentPro
     messages: mergedMessages,
     errorDisplay: resolvedErrorDisplay,
     errorComponent: config.errorComponent ?? null,
-    // Container by default when every error is displayed: several concurrent
-    // `role="alert"` nodes are unreliable for screen readers.
-    errorLiveRegion:
-      config.errorLiveRegion ??
-      (resolvedErrorDisplay === 'all' ? 'container' : 'per-error'),
     submitAnnouncement:
       config.submitAnnouncement ?? DEFAULT_ERROR_STACK_CONFIG.submitAnnouncement,
   };

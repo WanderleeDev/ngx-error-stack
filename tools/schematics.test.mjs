@@ -68,7 +68,8 @@ test('configures app.config.ts and generates SKILL.md with the selected strategy
   assert.match(skill, /visibleErrors\(\)/);
   assert.match(skill, /role="alert"/);
   assert.match(skill, /NgxErrorComponentBatchContract/);
-  assert.match(skill, /errorLiveRegion/);
+  assert.match(skill, /container live region/);
+  assert.doesNotMatch(skill, /errorLiveRegion/);
   assert.doesNotMatch(skill, /base language/);
   assert.doesNotMatch(skill, /NGX_ERROR_MESSAGES_ES/);
 });

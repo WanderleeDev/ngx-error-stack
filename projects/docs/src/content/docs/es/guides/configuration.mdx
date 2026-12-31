@@ -16,7 +16,6 @@ export const appConfig: ApplicationConfig = {
     provideErrorStack({
       showOn: 'touched-or-submit',
       errorDisplay: 'all',
-      errorLiveRegion: 'container',
       defaultErrorClass: 'text-sm text-red-600',
       messages: {
         taken: ({ value }) => `${value} ya está registrado`,
@@ -38,14 +37,13 @@ export const appConfig: ApplicationConfig = {
 | `messages`                  | `ErrorMessages` (`Record<string, (params) => string>`)     | `NGX_DEFAULT_ERROR_MESSAGES` | Catálogo global por `kind` de validador; se fusiona sobre el catálogo default. |
 | `errorDisplay`              | `'first' \| 'all'`                                         | `'first'`                  | Renderiza solo el primer error por campo o todos. |
 | `errorComponent`            | `NgxErrorComponentType \| null`                            | `null`                     | Componente propio que sustituye a los `<span>` por defecto. |
-| `errorLiveRegion`           | `'per-error' \| 'container'`                               | `'container'` con `errorDisplay: 'all'`, `'per-error'` con `'first'` | Cómo se anuncian varios errores visibles a lectores de pantalla. |
 | `submitAnnouncement`        | `boolean \| ((errorCount: number) => string)`              | `true`                     | Región live oculta `role="status"` dentro de `<form ngxErrorForm>` que anuncia el número de errores visibles al enviar. |
 
 ## Notas
 
 - `focusFirstInvalidOnSubmit` usa los controles registrados con `ngxErrorControl` (orden DOM) y cae a `[aria-invalid="true"], .ng-invalid`.
 - `defaultErrorClass` solo aplica a los nodos de error por defecto, no a un `errorComponent` custom.
-- `errorLiveRegion: 'container'` renderiza un único `role="alert"` con un hijo por mensaje, así el lector anuncia el bloque completo y `aria-describedby` apunta a un solo id. Solo afecta a los nodos por defecto; un componente custom decide su propio markup (ver [Componente de error personalizado](/es/guides/custom-error-component/)).
+- Con `errorDisplay: 'all'`, los nodos de error por defecto se renderizan dentro de un único contenedor `role="alert"` con un hijo por mensaje, así el lector anuncia el bloque completo y `aria-describedby` apunta a un solo id. Solo afecta a los nodos por defecto; un componente custom decide su propio markup (ver [Componente de error personalizado](/es/guides/custom-error-component/)).
 - `submitAnnouncement: false` desactiva la región live de submit. Pasa una función para localizar el mensaje:
 
 ```ts

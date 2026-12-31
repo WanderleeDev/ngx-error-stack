@@ -10,7 +10,7 @@ The library is headless, but it owns the ARIA wiring on your controls. Here is e
 ## Error nodes
 
 - Error nodes have `role="alert"` (an assertive live region).
-- With `errorDisplay: 'all'`, the messages are wrapped by default in a single `role="alert"` container (announced as one block, `aria-describedby` points to one id). Set `errorLiveRegion: 'per-error'` to keep one `role="alert"` node per message with its own id.
+- With `errorDisplay: 'all'`, the messages are wrapped in a single `role="alert"` container (announced as one block, `aria-describedby` points to one id). With `'first'`, the single visible error is its own `role="alert"` node.
 - With a custom `errorComponent`, **you** must render `[id]="errorId()"` and `role="alert"` on the element containing the message (or on the batch container). Without `role="alert"` the message is still associated via `aria-describedby`, but it is not announced when it appears.
 
 ## Control attributes

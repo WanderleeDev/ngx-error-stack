@@ -44,9 +44,9 @@ Checklist:
 
 ## Multiple errors show several alerts at once
 
-**Cause:** `errorDisplay: 'all'` with `errorLiveRegion: 'per-error'`, or a per-error custom component with several messages.
+**Cause:** a per-error custom component with several messages visible at once.
 
-**Fix:** use the default container (`errorLiveRegion: 'container'`, default with `errorDisplay: 'all'`) or switch your custom component to the batch contract (`NgxErrorComponentBatchContract`) so screen readers announce one block.
+**Fix:** switch your custom component to the batch contract (`NgxErrorComponentBatchContract`) so screen readers announce one block. Built-in error nodes already use a single container when `errorDisplay: 'all'`.
 
 ## Errors appear in an unexpected order
 

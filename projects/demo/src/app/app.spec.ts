@@ -158,26 +158,6 @@ describe('Demo app', () => {
     expect(alert.previousElementSibling).toBe(group);
   });
 
-  it('renders separate alert nodes when errorLiveRegion is set to per-error', async () => {
-    clickButtonByText(fixture, 'Zod');
-    await settle(fixture);
-    clickButtonByText(fixture, 'all');
-    await settle(fixture);
-    clickButtonByText(fixture, 'per-error');
-    await settle(fixture);
-
-    const root: HTMLElement = fixture.nativeElement;
-    const form = root.querySelector('demo-zod-form form') as HTMLFormElement;
-    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-    await settle(fixture);
-
-    const alerts = Array.from(
-      root.querySelectorAll('demo-zod-form span[role="alert"]'),
-    ) as HTMLElement[];
-    expect(alerts).toHaveLength(7);
-    expect(alerts.every((alert) => alert.children.length === 0)).toBe(true);
-  });
-
   it('renders a custom batch error component with all messages when selected', async () => {
     clickButtonByText(fixture, 'Zod');
     await settle(fixture);

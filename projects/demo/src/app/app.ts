@@ -136,7 +136,7 @@ export class App {
     {
       id: 'a11y',
       label: 'A11y',
-      note: 'aria-required automático, grupos de radios/checkboxes con ARIA en el fieldset, container live region por defecto con errorDisplay: all y anuncio de conteo al enviar (submitAnnouncement).',
+      note: 'aria-required automático, grupos de radios/checkboxes con ARIA en el fieldset, container live region automático con errorDisplay: all y anuncio de conteo al enviar (submitAnnouncement).',
     },
   ];
 
@@ -157,7 +157,7 @@ export class App {
       symbol: 'provideErrorStack(config?)',
       kind: 'función',
       description:
-        'Registra la configuración global (showOn, focus, clases, mensajes, errorDisplay, errorLiveRegion, submitAnnouncement y componente de error).',
+        'Registra la configuración global (showOn, focus, clases, mensajes, errorDisplay, submitAnnouncement y componente de error).',
     },
     {
       symbol: 'NGX_ERROR_STACK_CONFIG',

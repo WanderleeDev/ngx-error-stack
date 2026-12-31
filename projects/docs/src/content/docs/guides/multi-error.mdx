@@ -15,24 +15,17 @@ provideErrorStack({
 
 Errors are rendered in the order returned by Signal Forms (`errors()`): validator registration order for native validators, or the schema's issue order for `validateStandardSchema()`. With `errorDisplay: 'first'`, the first error in that order is displayed. If you need a different order, register your validators in that order in the form schema.
 
-## Live regions: container vs per-error
+## How several errors are announced
 
-With several messages per field, how they are announced matters. `errorLiveRegion` controls it:
+The live-region structure is derived automatically from `errorDisplay`:
 
-| Value | Behaviour |
-| ----- | --------- |
-| `'container'` | **Default with `errorDisplay: 'all'`.** One `<span role="alert" id="ngx-error-N">` holding one child `<span>` per message. Screen readers announce the group as a single block and `aria-describedby` points to one id. |
-| `'per-error'` | **Default with `errorDisplay: 'first'`.** One `role="alert"` node per message, each with its own id (`ngx-error-N`, `ngx-error-N-2`, ...). `aria-describedby` lists all ids. |
+| `errorDisplay` | DOM | Behaviour |
+| -------------- | --- | --------- |
+| `'all'` | One `<span role="alert" id="ngx-error-N">` holding one child `<span>` per message. | Screen readers announce the group as a single block and `aria-describedby` points to one id. |
+| `'first'` | One `role="alert"` node with its own id (`ngx-error-N`). | Only one error is rendered per field, so a single alert node is enough. |
 
-```ts
-provideErrorStack({
-  errorDisplay: 'all',
-  errorLiveRegion: 'container', // default with 'all'; override to 'per-error' if needed
-});
-```
-
-<Aside type="tip" title="When to choose per-error">
-Use `'per-error'` when you want to link each individual error from your own summary or style/test them by id. Use `'container'` (the default) for a single, reliable screen-reader announcement.
+<Aside type="tip" title="Linking individual errors">
+`visibleErrors()` still exposes one item per visible error (with `errorId`, `message`, `label`, and `focus()`). If you need one DOM `role="alert"` node per message for your own summary, use a per-error custom component (`NgxErrorComponentContract`).
 </Aside>
 
 ## With a custom error component
@@ -42,7 +35,7 @@ When you register `errorComponent`, the component contract decides how multiple 
 - **Per-error contract** (`message` + `errorId` inputs): one component instance per visible error.
 - **Batch contract** (`messages` + `errorIds` + `errorId` inputs): one single instance receiving every visible message.
 
-`errorLiveRegion` only applies to the built-in error nodes. See [Custom Error Component](/guides/custom-error-component/) for both contracts.
+The automatic container/per-error rendering only applies to the built-in error nodes. See [Custom Error Component](/guides/custom-error-component/) for both contracts.
 
 ## Submit announcement
 

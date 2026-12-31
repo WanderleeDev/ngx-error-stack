@@ -44,7 +44,7 @@ it('muestra los errores requeridos y enfoca el primer control inválido', async 
 
 - Nodos `role="alert"` con el texto esperado.
 - Con `errorDisplay: 'all'` el default es un **contenedor**: `span[role="alert"] > span` tiene un hijo por mensaje y `aria-describedby` apunta al id del contenedor.
-- Con `errorLiveRegion: 'per-error'` hay un `span[role="alert"]` por mensaje, cada uno con su id.
+- Con `errorDisplay: 'first'` (o un componente custom por-error) hay un nodo `role="alert"` por cada mensaje visible, cada uno con su id.
 - `aria-invalid="true"` y `aria-describedby` en el control (o en el `<fieldset>` para grupos de radios/checkboxes).
 - `aria-required="true"` en campos con validador `required`.
 - Componentes custom: verifica que `[id]="errorId()"` resuelve (`document.getElementById(describedBy)` es el elemento de tu componente) y que `role="alert"` está presente.

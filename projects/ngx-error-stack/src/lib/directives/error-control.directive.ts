@@ -128,7 +128,7 @@ export class NgxErrorControlDirective {
             component: this.config.errorComponent,
           }
         : undefined,
-      this.config.errorLiveRegion,
+      this.config.errorDisplay === 'all' ? 'container' : 'per-error',
     );
 
     if (this.formDirective) {

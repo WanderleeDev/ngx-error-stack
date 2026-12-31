@@ -568,25 +568,6 @@ describe('NgxErrorControlDirective', () => {
       expect(inputElement(fixture).getAttribute('aria-describedby')).toBe(containers[0].id);
     });
 
-    it('renders one role=alert node per message with errorLiveRegion: per-error', () => {
-      const fixture = setup({
-        errorDisplay: 'all',
-        errorLiveRegion: 'per-error',
-        messages: { noDigit: () => 'La contraseña debe incluir al menos un número' },
-      });
-      const spans = errorSpans(fixture);
-      const input = inputElement(fixture);
-
-      expect(spans.map((span) => span.textContent)).toEqual([
-        'Minimum length is 8 characters',
-        'La contraseña debe incluir al menos un número',
-      ]);
-      expect(spans[0].id).not.toBe(spans[1].id);
-      expect(input.getAttribute('aria-describedby')).toBe(`${spans[0].id} ${spans[1].id}`);
-      expect(spans[0].nextElementSibling).toBe(spans[1]);
-      expect(spans[1].nextElementSibling).toBeNull();
-    });
-
     it('keeps the container in sync when one of several errors disappears', () => {
       const fixture = setup({
         errorDisplay: 'all',
@@ -724,7 +705,6 @@ describe('NgxErrorControlDirective', () => {
     it('renders a single role=alert container with one child per message', () => {
       const fixture = setup({
         errorDisplay: 'all',
-        errorLiveRegion: 'container',
         messages: { noDigit: () => 'No digit' },
       });
 
@@ -743,7 +723,6 @@ describe('NgxErrorControlDirective', () => {
     it('updates container children when errors change and cleans up on hide', () => {
       const fixture = setup({
         errorDisplay: 'all',
-        errorLiveRegion: 'container',
         messages: { noDigit: () => 'No digit' },
       });
 

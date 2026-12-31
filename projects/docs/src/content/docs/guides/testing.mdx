@@ -44,7 +44,7 @@ it('shows the required errors and focuses the first invalid control', async () =
 
 - `role="alert"` nodes exist with the expected text.
 - With `errorDisplay: 'all'` the default is a **container**: `span[role="alert"] > span` holds one child per message, and `aria-describedby` points to the container id.
-- With `errorLiveRegion: 'per-error'` there is one `span[role="alert"]` per message, each with its own id.
+- With `errorDisplay: 'first'` (or a per-error custom component) there is one `role="alert"` node per visible message, each with its own id.
 - `aria-invalid="true"` and `aria-describedby` on the control (or on the `<fieldset>` for radio/checkbox groups).
 - `aria-required="true"` on fields with a `required` validator.
 - Custom components: assert `[id]="errorId()"` resolves (`document.getElementById(describedBy)` is your component's element) and that `role="alert"` is present.

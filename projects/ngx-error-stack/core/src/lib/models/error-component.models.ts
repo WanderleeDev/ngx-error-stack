@@ -41,9 +41,9 @@ export interface NgxErrorComponentContract {
  *
  * Declaring a `messages` input switches the library to batch mode
  * automatically (no configuration needed). This is the custom-component
- * counterpart of `errorLiveRegion: 'container'`: the component renders one
- * live region for all messages, so screen readers announce them as a single
- * block.
+ * counterpart of the built-in container live region used when
+ * `errorDisplay: 'all'`: the component renders one live region for all
+ * messages, so screen readers announce them as a single block.
  *
  * The component **must** render an element with `[id]="errorId()"` and
  * `role="alert"` for the container (the `id` is what `aria-describedby` on the

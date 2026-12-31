@@ -16,7 +16,6 @@ export const appConfig: ApplicationConfig = {
     provideErrorStack({
       showOn: 'touched-or-submit',
       errorDisplay: 'all',
-      errorLiveRegion: 'container',
       defaultErrorClass: 'text-sm text-red-600',
       messages: {
         taken: ({ value }) => `${value} is already taken`,
@@ -38,14 +37,13 @@ export const appConfig: ApplicationConfig = {
 | `messages`                  | `ErrorMessages` (`Record<string, (params) => string>`)     | `NGX_DEFAULT_ERROR_MESSAGES` | Global catalog keyed by validator `kind`; merged over the default catalog. |
 | `errorDisplay`              | `'first' \| 'all'`                                         | `'first'`                  | Render only the first error per field or every error. |
 | `errorComponent`            | `NgxErrorComponentType \| null`                            | `null`                     | Custom component replacing the built-in `<span>` error nodes. |
-| `errorLiveRegion`           | `'per-error' \| 'container'`                               | `'container'` with `errorDisplay: 'all'`, `'per-error'` with `'first'` | How several visible errors are announced to screen readers. |
 | `submitAnnouncement`        | `boolean \| ((errorCount: number) => string)`              | `true`                     | Hidden `role="status"` live region inside `<form ngxErrorForm>` announcing the number of visible errors on submit. |
 
 ## Notes
 
 - `focusFirstInvalidOnSubmit` uses the controls registered through `ngxErrorControl` (DOM order) and falls back to `[aria-invalid="true"], .ng-invalid`.
 - `defaultErrorClass` only applies to the built-in error nodes, not to a custom `errorComponent`.
-- `errorLiveRegion: 'container'` renders one `role="alert"` node holding one child per message, so screen readers announce them as a block and `aria-describedby` points to a single id. It only affects the built-in error nodes; a custom component decides its own markup (see [Custom Error Component](/guides/custom-error-component/)).
+- With `errorDisplay: 'all'`, the built-in error nodes are rendered inside a single `role="alert"` container holding one child per message, so screen readers announce them as a block and `aria-describedby` points to a single id. This only affects the built-in error nodes; a custom component decides its own markup (see [Custom Error Component](/guides/custom-error-component/)).
 - `submitAnnouncement: false` disables the hidden submit live region. Pass a function to localize the message:
 
 ```ts

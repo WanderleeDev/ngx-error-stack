@@ -35,19 +35,6 @@ export interface ErrorStackConfig {
    */
   errorComponent?: NgxErrorComponentType | null;
   /**
-   * Cómo se anuncian varios errores visibles para lectores de pantalla.
-   * - `'per-error'`: un nodo `role="alert"` por mensaje, cada uno con su
-   *   propio id en `aria-describedby` (útil para linkear errores individuales
-   *   desde un resumen).
-   * - `'container'`: un único nodo `role="alert"` que contiene todos los
-   *   mensajes; los lectores lo anuncian como un solo bloque y `aria-describedby`
-   *   apunta a un solo id.
-   * Si no se configura, con `errorDisplay: 'all'` se usa `'container'` y con
-   * `'first'`, `'per-error'`. Solo afecta a los nodos por defecto, no a un
-   * `errorComponent` custom.
-   */
-  errorLiveRegion?: 'per-error' | 'container';
-  /**
    * Anuncio para lectores de pantalla tras enviar un formulario con errores
    * visibles. La librería inyecta una región `role="status"` oculta dentro del
    * `<form ngxErrorForm>` y escribe el número de errores al hacer submit.

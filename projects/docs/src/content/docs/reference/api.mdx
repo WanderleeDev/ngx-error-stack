@@ -41,7 +41,6 @@ interface ErrorStackConfig {
   messages?: ErrorMessages; // merged over NGX_DEFAULT_ERROR_MESSAGES
   errorDisplay?: ErrorDisplayMode; // 'first' (default) | 'all'
   errorComponent?: NgxErrorComponentType | null; // default: null
-  errorLiveRegion?: 'per-error' | 'container'; // default: 'container' with 'all', 'per-error' with 'first'
   submitAnnouncement?: boolean | ((errorCount: number) => string); // default: true
 }
 ```

@@ -44,7 +44,7 @@ Wiring validation messages by hand looks simple until accessibility, multiple er
 - **🧱 Signal Forms Native:** Built only for `@angular/forms/signals` (Angular 21.2+ / 22); no `NgModule`, no legacy forms.
 - **♿ Accessible by Default:** `role="alert"` live regions, `aria-invalid`, `aria-describedby`, `aria-required`, focus on the first invalid control, and submit announcements.
 - **🧾 Multi-Error Support:** Show the first error per field or all of them with `errorDisplay: 'all'`, preserving validator or Standard Schema issue order.
-- **📣 Configurable Live Regions:** Choose a single container `role="alert"` or one node per error (`errorLiveRegion`).
+- **📣 Smart Live Regions:** Automatic `role="alert"` container when showing all errors (`errorDisplay: 'all'`), single alert node with `'first'`.
 - **🎨 Custom Error Components:** Per-error or batch (one instance receiving all messages) with the same timing, resolution, and ARIA behaviour.
 - **📋 Bring Your Own Summary:** `visibleErrors()` exposes every visible error (`errorId`, `controlId`, `kind`, `message`, `label`, `focus()`).
 - **🌍 i18n Friendly:** Works with `@angular/localize`, Transloco, ngx-translate, or any reactive translator through message formatters.
@@ -172,7 +172,7 @@ provideErrorStack({
 });
 ```
 
-- With `errorDisplay: 'all'`, `ngxErrorControl` renders messages inside a **single container live region** by default: one `<span role="alert" id="ngx-error-N">` holding one child `<span>` per message. Set `errorLiveRegion: 'per-error'` to render one `role="alert"` node per message with its own id.
+- With `errorDisplay: 'all'`, `ngxErrorControl` renders messages inside a **single container live region**: one `<span role="alert" id="ngx-error-N">` holding one child `<span>` per message, so screen readers announce them as one block. With `'first'`, the single visible error is its own `role="alert"` node.
 - Errors keep the order returned by Signal Forms (`errors()`): validator registration order for native validators, or the schema's issue order for `validateStandardSchema()`.
 
 ### 📋 Error summary with `visibleErrors()`
@@ -236,7 +236,7 @@ provideErrorStack({
 
 ### Batch mode: one component for all errors
 
-Implement `NgxErrorComponentBatchContract` instead — declare a `messages` input and the library switches to batch mode automatically (the custom-component counterpart of `errorLiveRegion: 'container'`):
+Implement `NgxErrorComponentBatchContract` instead — declare a `messages` input and the library switches to batch mode automatically (the custom-component counterpart of the built-in container used with `errorDisplay: 'all'`):
 
 ```typescript
 import { Component, input } from '@angular/core';
@@ -265,7 +265,7 @@ One instance is rendered no matter how many errors are visible; `errorId()` is t
 
 ## ♿ Accessibility
 
-- Error nodes use `role="alert"` (assertive live region); with `errorDisplay: 'all'` messages are wrapped in a single container by default (`errorLiveRegion: 'per-error'` to split them).
+- Error nodes use `role="alert"` (assertive live region); with `errorDisplay: 'all'` messages are wrapped in a single container, and with `'first'` the single visible error is its own alert node.
 - Fields with a `required` validator get `aria-required="true"` while required (restored or removed only when the library owns it).
 - **Group controls (radios / checkboxes):** when native radio/checkbox controls carrying `ngxErrorControl` live inside a `<fieldset>`, `[role="radiogroup"]`, or `[role="group"]`, the group owns `aria-invalid`, `aria-describedby`, and the error node. `<legend>` is used as the label in `visibleErrors()`, and submit focuses the first focusable control inside the group.
 - `ngxErrorControl` sets `aria-invalid="true"` and adds its error node id(s) to `aria-describedby` while errors are visible, then removes only its own ids — existing tokens and dynamic bindings are preserved.
@@ -304,7 +304,6 @@ export interface ErrorStackConfig {
   messages?: Record<string, (params) => string>; // merged over NGX_DEFAULT_ERROR_MESSAGES
   errorDisplay?: 'first' | 'all'; // default: 'first'
   errorComponent?: NgxErrorComponentType | null; // custom error component
-  errorLiveRegion?: 'per-error' | 'container'; // default: 'container' with 'all', 'per-error' with 'first'
   submitAnnouncement?: boolean | ((errorCount: number) => string); // default: true
 }
 ```
@@ -327,7 +326,7 @@ Message resolution order: Standard Schema formatter → explicit schema `message
 - **[Getting Started](https://ngx-error-stack-docs.wanderlee.site/guides/getting-started/)** — installation and schematic details.
 - **[Configuration](https://ngx-error-stack-docs.wanderlee.site/guides/configuration/)** — all options and display strategies.
 - **[Messages & i18n](https://ngx-error-stack-docs.wanderlee.site/guides/messages-i18n/)** — catalogs, formatters, `@angular/localize`, Transloco.
-- **[Multi-error & Live Regions](https://ngx-error-stack-docs.wanderlee.site/guides/multi-error/)** — `errorDisplay` and `errorLiveRegion`.
+- **[Multi-error & Live Regions](https://ngx-error-stack-docs.wanderlee.site/guides/multi-error/)** — `errorDisplay` and how errors are announced.
 - **[Custom Error Component](https://ngx-error-stack-docs.wanderlee.site/guides/custom-error-component/)** — per-error and batch contracts.
 - **[Accessibility](https://ngx-error-stack-docs.wanderlee.site/guides/accessibility/)** — ARIA wiring, groups, announcements.
 - **[Zod & Standard Schema](https://ngx-error-stack-docs.wanderlee.site/guides/standard-schema/)** — structural schema support.

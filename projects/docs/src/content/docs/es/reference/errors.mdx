@@ -44,9 +44,9 @@ Checklist:
 
 ## Varios errores muestran varios alerts a la vez
 
-**Causa:** `errorDisplay: 'all'` con `errorLiveRegion: 'per-error'`, o un componente custom por-error con varios mensajes.
+**Causa:** un componente custom por-error con varios mensajes visibles a la vez.
 
-**Solución:** usa el contenedor por defecto (`errorLiveRegion: 'container'`, default con `errorDisplay: 'all'`) o cambia tu componente custom al contrato batch (`NgxErrorComponentBatchContract`) para que el lector anuncie un solo bloque.
+**Solución:** cambia tu componente custom al contrato batch (`NgxErrorComponentBatchContract`) para que el lector anuncie un solo bloque. Los nodos de error por defecto ya usan un único contenedor con `errorDisplay: 'all'`.
 
 ## Los errores aparecen en un orden inesperado
 
