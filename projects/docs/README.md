@@ -44,7 +44,7 @@ Content lives in `src/content/docs/` and translations in `src/content/docs/es/`.
 
 ## Brand assets
 
-`src/assets/badge.png` is the source emblem. To regenerate the derived assets (`logo.webp`, `banner-logo.png`, `public/favicon.svg`, `public/banner.png`):
+`src/assets/badge.png` is the source emblem and `src/assets/banner-source.jpg` is the official banner artwork. To regenerate the derived assets (`logo.webp`, `banner-logo.png`, `public/favicon.svg`, `public/banner.png`):
 
 ```bash
 node scripts/generate-assets.mjs
