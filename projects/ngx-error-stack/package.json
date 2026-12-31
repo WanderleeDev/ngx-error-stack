@@ -1,6 +1,6 @@
 {
   "name": "ngx-error-stack",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Zero-boilerplate, accessible, signal-first validation error engine for Angular Signal Forms.",
   "author": "WanderleeDev",
   "license": "MIT",

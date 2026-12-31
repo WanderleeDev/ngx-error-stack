@@ -1,5 +1,17 @@
 # Changelog
 
+# [1.1.0](https://github.com/WanderleeDev/ngx-error-stack/compare/v1.0.0...v1.1.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* degrade gracefully on contract violations and unset formField input ([3ab81b9](https://github.com/WanderleeDev/ngx-error-stack/commit/3ab81b9cc2fda26471e21e62664bb15892b0ca84))
+
+
+### Features
+
+* **schematics:** opt-in AI skill with standalone generator ([a5b7460](https://github.com/WanderleeDev/ngx-error-stack/commit/a5b746003d770bac293b148cf605efb77ab09b52))
+
 ## 1.0.0 (2026-12-31)
 
 ### Features
