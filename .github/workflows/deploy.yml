@@ -52,8 +52,8 @@ jobs:
         continue-on-error: true
         run: |
           set -uo pipefail
-          ACCOUNT_ID="${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"
-          TOKEN="${{ secrets.CLOUDFLARE_API_TOKEN }}"
+          ACCOUNT_ID=$(printf '%s' "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}" | tr -d '[:space:]')
+          TOKEN=$(printf '%s' "${{ secrets.CLOUDFLARE_API_TOKEN }}" | tr -d '[:space:]')
           DOMAIN="ngx-error-stack-docs.wanderlee.site"
 
           # Attach the domain to the Pages project (ignored if already attached).
