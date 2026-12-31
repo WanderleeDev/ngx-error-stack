@@ -47,6 +47,41 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages project create ngx-error-stack-docs --production-branch=main
 
+      - name: Attach custom domain (idempotent)
+        if: ${{ github.event_name != 'pull_request' }}
+        run: |
+          set -euo pipefail
+          ACCOUNT_ID="${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"
+          TOKEN="${{ secrets.CLOUDFLARE_API_TOKEN }}"
+          DOMAIN="ngx-error-stack-docs.wanderlee.site"
+
+          # Attach the domain to the Pages project (ignored if already attached).
+          curl -sf -X POST "https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/pages/projects/ngx-error-stack-docs/domains" \
+            -H "Authorization: Bearer ${TOKEN}" \
+            -H "Content-Type: application/json" \
+            --data "{\"name\":\"${DOMAIN}\"}" > /dev/null || echo "Domain already attached or attach skipped."
+
+          # Create the proxied CNAME record only when it does not exist yet.
+          ZONE_ID=$(curl -sf "https://api.cloudflare.com/client/v4/zones?name=wanderlee.site" \
+            -H "Authorization: Bearer ${TOKEN}" \
+            | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{console.log(JSON.parse(d).result[0]?.id||'')}catch{console.log('')}})")
+          if [ -n "$ZONE_ID" ]; then
+            EXISTS=$(curl -sf "https://api.cloudflare.com/client/v4/zones/${ZONE_ID}/dns_records?name=${DOMAIN}" \
+              -H "Authorization: Bearer ${TOKEN}" \
+              | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{console.log(JSON.parse(d).result.length)}catch{console.log('1')}})")
+            if [ "$EXISTS" = "0" ]; then
+              curl -sf -X POST "https://api.cloudflare.com/client/v4/zones/${ZONE_ID}/dns_records" \
+                -H "Authorization: Bearer ${TOKEN}" \
+                -H "Content-Type: application/json" \
+                --data "{\"type\":\"CNAME\",\"name\":\"${DOMAIN}\",\"content\":\"ngx-error-stack-docs.pages.dev\",\"proxied\":true}" > /dev/null \
+                && echo "CNAME record created for ${DOMAIN}."
+            else
+              echo "DNS record for ${DOMAIN} already exists."
+            fi
+          else
+            echo "Zone wanderlee.site not found with this token; create the CNAME manually."
+          fi
+
       - name: Deploy to Cloudflare Pages
         if: ${{ github.event_name != 'pull_request' }}
         uses: cloudflare/wrangler-action@v3
