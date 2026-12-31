@@ -705,6 +705,69 @@ pre {
   margin-top: 0;
 }
 
+/* Radio group: the error node and ARIA live on the fieldset, not each radio */
+.radio-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.radio-group > legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.radio-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.radio-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: var(--text-soft);
+  cursor: pointer;
+}
+
+.radio-option input[type='radio'] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.radio-group[aria-invalid='true'] .radio-option {
+  color: var(--danger);
+}
+
+/* Custom batch error component (NgxErrorComponentBatchContract) */
+demo-batch-error {
+  display: block;
+}
+
+.error-list {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.error-item {
+  color: var(--danger);
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
 .form-actions {
   display: flex;
   flex-wrap: wrap;

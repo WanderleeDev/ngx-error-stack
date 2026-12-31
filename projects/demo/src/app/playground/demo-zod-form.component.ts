@@ -7,10 +7,11 @@ interface DemoZodModel {
   name: string;
   email: string;
   password: string;
+  plan: string;
   acceptTerms: boolean;
 }
 
-const EMPTY_MODEL: DemoZodModel = { name: '', email: '', password: '', acceptTerms: false };
+const EMPTY_MODEL: DemoZodModel = { name: '', email: '', password: '', plan: '', acceptTerms: false };
 
 const SIGNUP_SCHEMA = z.object({
   name: z.string().min(3, 'El nombre debe tener al menos 3 caracteres'),
@@ -22,6 +23,7 @@ const SIGNUP_SCHEMA = z.object({
     .string()
     .min(8, 'La contraseña debe tener al menos 8 caracteres')
     .regex(/\d/, 'La contraseña debe incluir al menos un número'),
+  plan: z.string().refine((value) => value === 'basic' || value === 'pro', 'Elige un plan para continuar'),
   acceptTerms: z.boolean().refine((value) => value, 'Debes aceptar los términos para continuar'),
 });
 

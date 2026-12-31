@@ -14,10 +14,12 @@ import {
   ErrorMessages,
   provideErrorStack,
 } from 'ngx-error-stack';
+import { DemoBatchErrorComponent } from './demo-batch-error.component';
 import { DemoFormComponent } from './demo-form.component';
 import { DemoZodFormComponent } from './demo-zod-form.component';
 
 type DemoValidator = 'native' | 'zod';
+type DemoErrorComponent = 'default' | 'batch';
 
 /** Only custom keys: the rest of the messages come from the default catalog. */
 const DEMO_CUSTOM_MESSAGES: ErrorMessages = {
@@ -94,14 +96,67 @@ const DEMO_CUSTOM_MESSAGES: ErrorMessages = {
             </button>
           </div>
         </div>
+
+        <div class="control-group">
+          <span class="control-label">Live region</span>
+          <div class="pills" role="group" aria-label="Live region">
+            <button
+              type="button"
+              class="pill"
+              [class.active]="liveRegion() === 'container'"
+              [attr.aria-pressed]="liveRegion() === 'container'"
+              (click)="liveRegion.set('container')"
+            >
+              container
+            </button>
+            <button
+              type="button"
+              class="pill"
+              [class.active]="liveRegion() === 'per-error'"
+              [attr.aria-pressed]="liveRegion() === 'per-error'"
+              (click)="liveRegion.set('per-error')"
+            >
+              per-error
+            </button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Componente de error</span>
+          <div class="pills" role="group" aria-label="Componente de error">
+            <button
+              type="button"
+              class="pill"
+              [class.active]="errorComponent() === 'default'"
+              [attr.aria-pressed]="errorComponent() === 'default'"
+              (click)="errorComponent.set('default')"
+            >
+              span (default)
+            </button>
+            <button
+              type="button"
+              class="pill"
+              [class.active]="errorComponent() === 'batch'"
+              [attr.aria-pressed]="errorComponent() === 'batch'"
+              (click)="errorComponent.set('batch')"
+            >
+              custom batch
+            </button>
+          </div>
+        </div>
       </div>
 
       <p class="playground-hint">
         Cada cambio recrea el formulario con un nuevo <code>EnvironmentInjector</code> y su propio
         <code>provideErrorStack()</code>. <strong>Nativo</strong> usa validadores de Signal Forms;
-        <strong>Zod</strong> usa <code>validateStandardSchema()</code>. Solo se configuran los
-        mensajes custom (<code>noDigit</code>, <code>acceptTerms</code>): el resto se fusiona
-        automáticamente con el catálogo default.
+        <strong>Zod</strong> usa <code>validateStandardSchema()</code>. <code>Live region</code>
+        aplica con <code>errorDisplay: 'all'</code> (container = un <code>role="alert"</code> con un
+        hijo por error; per-error = un nodo por mensaje). <code>custom batch</code> usa un
+        <code>errorComponent</code> que implementa <code>NgxErrorComponentBatchContract</code> y
+        recibe todos los mensajes en una sola instancia. Los radios viven en un
+        <code>&lt;fieldset&gt;</code>: el error y el ARIA van al grupo, no a cada input. Solo se
+        configuran los mensajes custom (<code>noDigit</code>, <code>acceptTerms</code>): el resto se
+        fusiona automáticamente con el catálogo default.
       </p>
 
       <div class="playground-stage">
@@ -117,6 +172,8 @@ export class PlaygroundComponent {
   protected readonly strategy = signal<ErrorDisplayStrategy>('touched-or-submit');
   protected readonly validator = signal<DemoValidator>('native');
   protected readonly errorDisplay = signal<ErrorDisplayMode>('first');
+  protected readonly liveRegion = signal<'container' | 'per-error'>('container');
+  protected readonly errorComponent = signal<DemoErrorComponent>('default');
 
   protected readonly strategies: readonly { value: ErrorDisplayStrategy; label: string }[] = [
     { value: 'touched-or-submit', label: 'touched-or-submit' },
@@ -131,12 +188,16 @@ export class PlaygroundComponent {
       const strategy = this.strategy();
       const validator = this.validator();
       const errorDisplay = this.errorDisplay();
+      const liveRegion = this.liveRegion();
+      const errorComponent = this.errorComponent();
 
       const injector = createEnvironmentInjector(
         [
           provideErrorStack({
             showOn: strategy,
             errorDisplay,
+            errorLiveRegion: errorDisplay === 'all' ? liveRegion : undefined,
+            errorComponent: errorComponent === 'batch' ? DemoBatchErrorComponent : undefined,
             messages: DEMO_CUSTOM_MESSAGES,
             defaultErrorClass: 'demo-error',
           }),

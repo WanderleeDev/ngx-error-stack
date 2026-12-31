@@ -151,4 +151,50 @@ provideErrorStack({
 
 // 3. Sigue usando ngxErrorControl igual que antes
 // <input [formField]="loginForm.email" ngxErrorControl />`,
+
+  a11y: `import { provideErrorStack } from 'ngx-error-stack';
+
+// La librería se encarga del ARIA y de los anuncios; tú solo configuras opciones:
+provideErrorStack({
+  errorDisplay: 'all',
+  // 'container' (default con 'all'): un role="alert" con un hijo por error.
+  // 'per-error': un nodo role="alert" por mensaje (ids individuales).
+  errorLiveRegion: 'container',
+  // Anuncio tras submit: true (default), false, o tu propio texto (i18n).
+  submitAnnouncement: (count) =>
+    count === 1 ? 'El formulario tiene 1 error' : \`El formulario tiene \${count} errores\`,
+});
+
+// Además, automáticamente:
+// - aria-required="true" en campos con validador required.
+// - Radios/checkboxes dentro de un <fieldset> (o role="radiogroup" / role="group"):
+//   un único error y el ARIA (aria-invalid, aria-describedby) en el grupo.`,
+
+  batchError: `// Modo batch: si tu componente declara el input "messages", la librería
+// inyecta UNA sola instancia con todos los errores visibles.
+import { Component, input } from '@angular/core';
+import { NgxErrorComponentBatchContract } from 'ngx-error-stack';
+
+@Component({
+  selector: 'app-error-list',
+  template: \`
+    <ul [id]="errorId()" role="alert">
+      @for (message of messages(); track $index) {
+        <li [id]="errorIds()[$index]">{{ message }}</li>
+      }
+    </ul>
+  \`,
+})
+export class ErrorListComponent implements NgxErrorComponentBatchContract {
+  readonly errorId = input.required<string>();               // id del contenedor → aria-describedby
+  readonly errorIds = input.required<readonly string[]>();   // ngx-error-7-1, ngx-error-7-2, ...
+  readonly messages = input.required<readonly string[]>();   // todos los mensajes visibles
+}
+
+provideErrorStack({
+  errorDisplay: 'all',
+  errorComponent: ErrorListComponent, // detectado por el input messages
+});
+
+// El componente debe poner [id]="errorId()" y role="alert" en su template.`,
 } as const;

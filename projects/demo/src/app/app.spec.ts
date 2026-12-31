@@ -56,7 +56,7 @@ describe('Demo app', () => {
     expect(root.querySelector('h1')?.textContent).toContain('Errores de validación');
     expect(root.querySelector('demo-playground')).not.toBeNull();
     expect(root.querySelector('demo-form')).not.toBeNull();
-    expect(root.querySelectorAll('demo-form input').length).toBe(4);
+    expect(root.querySelectorAll('demo-form input').length).toBe(6);
   });
 
   it('shows default messages merged with custom overrides and focuses the first invalid control', async () => {
@@ -71,6 +71,7 @@ describe('Demo app', () => {
       'This field is required',
       'This field is required',
       'This field is required',
+      'Elige un plan para continuar',
       'Debes aceptar los términos para continuar',
     ]);
     expect(errors.every((error) => error.classList.contains('demo-error'))).toBe(true);
@@ -100,6 +101,7 @@ describe('Demo app', () => {
       'El nombre debe tener al menos 3 caracteres',
       'El email es obligatorio',
       'La contraseña debe tener al menos 8 caracteres',
+      'Elige un plan para continuar',
       'Debes aceptar los términos para continuar',
     ]);
     expect(document.activeElement).toBe(root.querySelector('#zod-name'));
@@ -122,6 +124,7 @@ describe('Demo app', () => {
       'Introduce un correo electrónico válido',
       'La contraseña debe tener al menos 8 caracteres',
       'La contraseña debe incluir al menos un número',
+      'Elige un plan para continuar',
       'Debes aceptar los términos para continuar',
     ]);
   });
@@ -133,7 +136,82 @@ describe('Demo app', () => {
     clickButtonByText(fixture, 'immediate');
     await settle(fixture);
 
-    expect(root.querySelectorAll('demo-form span[role="alert"]').length).toBe(4);
+    expect(root.querySelectorAll('demo-form span[role="alert"]').length).toBe(5);
+  });
+
+  it('wires the radio group ARIA on the fieldset and renders one error node after it', async () => {
+    const root: HTMLElement = fixture.nativeElement;
+    const form: HTMLFormElement = root.querySelector('demo-form form')!;
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await settle(fixture);
+
+    const group = root.querySelector('demo-form fieldset.radio-group') as HTMLFieldSetElement;
+    const radios = Array.from(group.querySelectorAll('input[type="radio"]')) as HTMLInputElement[];
+    expect(group.getAttribute('aria-required')).toBe('true');
+    expect(group.getAttribute('aria-invalid')).toBe('true');
+    expect(radios.every((radio) => !radio.hasAttribute('aria-invalid'))).toBe(true);
+    expect(radios.every((radio) => !radio.hasAttribute('aria-describedby'))).toBe(true);
+
+    const describedBy = group.getAttribute('aria-describedby')!;
+    const alert = root.querySelector(`demo-form #${describedBy}`) as HTMLElement;
+    expect(alert.textContent).toBe('Elige un plan para continuar');
+    expect(alert.previousElementSibling).toBe(group);
+  });
+
+  it('renders separate alert nodes when errorLiveRegion is set to per-error', async () => {
+    clickButtonByText(fixture, 'Zod');
+    await settle(fixture);
+    clickButtonByText(fixture, 'all');
+    await settle(fixture);
+    clickButtonByText(fixture, 'per-error');
+    await settle(fixture);
+
+    const root: HTMLElement = fixture.nativeElement;
+    const form = root.querySelector('demo-zod-form form') as HTMLFormElement;
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await settle(fixture);
+
+    const alerts = Array.from(
+      root.querySelectorAll('demo-zod-form span[role="alert"]'),
+    ) as HTMLElement[];
+    expect(alerts).toHaveLength(7);
+    expect(alerts.every((alert) => alert.children.length === 0)).toBe(true);
+  });
+
+  it('renders a custom batch error component with all messages when selected', async () => {
+    clickButtonByText(fixture, 'Zod');
+    await settle(fixture);
+    clickButtonByText(fixture, 'all');
+    await settle(fixture);
+    clickButtonByText(fixture, 'custom batch');
+    await settle(fixture);
+
+    const root: HTMLElement = fixture.nativeElement;
+    const form = root.querySelector('demo-zod-form form') as HTMLFormElement;
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await settle(fixture);
+
+    const lists = Array.from(
+      root.querySelectorAll('demo-zod-form demo-batch-error ul[role="alert"]'),
+    ) as HTMLElement[];
+    expect(lists).toHaveLength(5);
+
+    const password = root.querySelector('#zod-password') as HTMLInputElement;
+    const passwordList = root.querySelector(
+      `#${password.getAttribute('aria-describedby')}`,
+    ) as HTMLElement;
+    expect(passwordList.tagName).toBe('UL');
+    expect(passwordList.getAttribute('role')).toBe('alert');
+
+    const items = Array.from(passwordList.querySelectorAll('li'));
+    expect(items.map((item) => item.textContent)).toEqual([
+      'La contraseña debe tener al menos 8 caracteres',
+      'La contraseña debe incluir al menos un número',
+    ]);
+    expect(items.map((item) => item.id)).toEqual([
+      `${passwordList.id}-1`,
+      `${passwordList.id}-2`,
+    ]);
   });
 
   it('toggles between dark and light theme and persists the choice', async () => {

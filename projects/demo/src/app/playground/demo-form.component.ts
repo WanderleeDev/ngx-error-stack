@@ -14,10 +14,11 @@ interface DemoModel {
   name: string;
   email: string;
   password: string;
+  plan: string;
   acceptTerms: boolean;
 }
 
-const EMPTY_MODEL: DemoModel = { name: '', email: '', password: '', acceptTerms: false };
+const EMPTY_MODEL: DemoModel = { name: '', email: '', password: '', plan: '', acceptTerms: false };
 
 @Component({
   selector: 'demo-form',
@@ -44,6 +45,8 @@ export class DemoFormComponent {
       validate(path.password, ({ value }) =>
         value().length > 0 && !/\d/.test(value()) ? { kind: 'noDigit' } : undefined,
       );
+
+      required(path.plan, { message: 'Elige un plan para continuar' });
 
       validate(path.acceptTerms, ({ value }) => (value() ? undefined : { kind: 'acceptTerms' }));
     },

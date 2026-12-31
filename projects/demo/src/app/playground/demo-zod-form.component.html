@@ -35,6 +35,30 @@
     />
   </div>
 
+  <fieldset class="field radio-group">
+    <legend>Plan</legend>
+    <div class="radio-options">
+      <label class="radio-option">
+        <input
+          type="radio"
+          value="basic"
+          [formField]="signupForm.plan"
+          ngxErrorControl
+        />
+        <span>Básico</span>
+      </label>
+      <label class="radio-option">
+        <input
+          type="radio"
+          value="pro"
+          [formField]="signupForm.plan"
+          ngxErrorControl
+        />
+        <span>Pro</span>
+      </label>
+    </div>
+  </fieldset>
+
   <div class="field">
     <div class="checkbox-row">
       <input

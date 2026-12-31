@@ -53,7 +53,7 @@ export class App {
       icon: 'a11y',
       title: 'Accesible por defecto',
       description:
-        'role="alert", aria-invalid, aria-describedby y foco automático en el primer control inválido.',
+        'role="alert", aria-invalid, aria-required, aria-describedby, grupos con fieldset y foco automático en el primer control inválido.',
     },
     {
       icon: '</>',
@@ -128,6 +128,16 @@ export class App {
       label: 'Custom error',
       note: 'Registra tu componente con errorComponent: la lib conserva showOn, mensajes, ARIA del input y foco; tu componente solo pone el markup con [id]="errorId()" y role="alert".',
     },
+    {
+      id: 'batchError',
+      label: 'Custom batch',
+      note: 'Si el componente declara el input messages, la lib lo detecta y renderiza una sola instancia con todos los errores (messages, errorIds y errorId). El role="alert" y [id]="errorId()" los pone tu componente.',
+    },
+    {
+      id: 'a11y',
+      label: 'A11y',
+      note: 'aria-required automático, grupos de radios/checkboxes con ARIA en el fieldset, container live region por defecto con errorDisplay: all y anuncio de conteo al enviar (submitAnnouncement).',
+    },
   ];
 
   protected readonly strategyRows = [
@@ -147,7 +157,7 @@ export class App {
       symbol: 'provideErrorStack(config?)',
       kind: 'función',
       description:
-        'Registra la configuración global (showOn, focus, clases, mensajes, errorDisplay y componente de error).',
+        'Registra la configuración global (showOn, focus, clases, mensajes, errorDisplay, errorLiveRegion, submitAnnouncement y componente de error).',
     },
     {
       symbol: 'NGX_ERROR_STACK_CONFIG',
@@ -164,7 +174,7 @@ export class App {
       symbol: 'ngxErrorForm',
       kind: 'directiva',
       description:
-        'Sigue el estado de envío, enfoca el primer control inválido y expone submitted, visibleErrors(), hasErrors() y resetSubmission().',
+        'Sigue el estado de envío, enfoca el primer control inválido, anuncia el conteo de errores (submitAnnouncement) y expone submitted, visibleErrors(), hasErrors() y resetSubmission().',
     },
     {
       symbol: 'ngxErrorControl',
@@ -182,6 +192,12 @@ export class App {
       kind: 'interface',
       description:
         'Contrato para componentes de error propios (inputs message y errorId) registrados con errorComponent.',
+    },
+    {
+      symbol: 'NgxErrorComponentBatchContract',
+      kind: 'interface',
+      description:
+        'Contrato batch: una instancia con messages, errorIds y errorId para todos los errores (el componente pone role="alert" e [id]="errorId()").',
     },
     {
       symbol: 'ErrorSummaryItem',
