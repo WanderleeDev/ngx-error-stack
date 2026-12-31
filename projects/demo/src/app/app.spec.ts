@@ -215,6 +215,40 @@ describe('Demo app', () => {
     ]);
   });
 
+  it('renders every visible error from visibleErrors() and focuses the control on click', async () => {
+    const root: HTMLElement = fixture.nativeElement;
+    const form: HTMLFormElement = root.querySelector('demo-form form')!;
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await settle(fixture);
+
+    const summary = root.querySelector('demo-form demo-error-summary') as HTMLElement;
+    const items = Array.from(
+      summary.querySelectorAll('button.error-summary-item'),
+    ) as HTMLButtonElement[];
+    expect(items).toHaveLength(5);
+    expect(items.map((item) => item.querySelector('.error-summary-message')?.textContent)).toEqual([
+      'This field is required',
+      'This field is required',
+      'This field is required',
+      'Elige un plan para continuar',
+      'Debes aceptar los términos para continuar',
+    ]);
+    expect(items.map((item) => item.querySelector('.error-summary-label')?.textContent)).toEqual([
+      'Nombre',
+      'Email',
+      'Contraseña',
+      'Plan',
+      'Acepto los términos y la política de privacidad',
+    ]);
+    expect(summary.querySelector('.error-summary-count')?.textContent?.trim()).toBe('5');
+
+    const planButton = items.find((item) => item.textContent?.includes('Plan'))!;
+    planButton.click();
+    await settle(fixture);
+    const firstRadio = root.querySelector('demo-form fieldset.radio-group input[type="radio"]')!;
+    expect(document.activeElement).toBe(firstRadio);
+  });
+
   it('toggles between dark and light theme and persists the choice', async () => {
     const root: HTMLElement = fixture.nativeElement;
     const toggle: HTMLButtonElement = root.querySelector('button.theme-toggle')!;

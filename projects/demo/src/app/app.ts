@@ -121,7 +121,7 @@ export class App {
     {
       id: 'summary',
       label: 'visibleErrors()',
-      note: 'La librería no incluye componente de resumen: expone visibleErrors() con errorId, controlId, kind, message, label y focus() para que tú renderices lo que necesites.',
+      note: 'La librería no incluye componente de resumen: expone visibleErrors() con errorId, controlId, kind, message, label y focus() para que tú renderices lo que necesites. En la demo lo tienes en vivo en el panel de estado: cada botón llama a error.focus().',
     },
     {
       id: 'customError',

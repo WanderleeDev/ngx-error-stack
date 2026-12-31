@@ -9,6 +9,7 @@ import {
   validate,
 } from '@angular/forms/signals';
 import { NgxErrorControlDirective, NgxErrorFormDirective } from 'ngx-error-stack';
+import { DemoErrorSummaryComponent } from './demo-error-summary.component';
 
 interface DemoModel {
   name: string;
@@ -22,7 +23,13 @@ const EMPTY_MODEL: DemoModel = { name: '', email: '', password: '', plan: '', ac
 
 @Component({
   selector: 'demo-form',
-  imports: [FormRoot, FormField, NgxErrorFormDirective, NgxErrorControlDirective],
+  imports: [
+    FormRoot,
+    FormField,
+    NgxErrorFormDirective,
+    NgxErrorControlDirective,
+    DemoErrorSummaryComponent,
+  ],
   templateUrl: './demo-form.component.html',
 })
 export class DemoFormComponent {
@@ -72,6 +79,8 @@ export class DemoFormComponent {
   });
 
   protected readonly modelJson = computed(() => JSON.stringify(this.model(), null, 2));
+
+  protected readonly visibleErrors = computed(() => this.errForm().visibleErrors());
 
   protected readonly showSuccess = computed(() => this.saved() && this.registerForm().valid());
 

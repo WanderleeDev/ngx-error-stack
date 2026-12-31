@@ -1,6 +1,7 @@
 import { Component, computed, signal, viewChild } from '@angular/core';
 import { FormField, FormRoot, form, validateStandardSchema } from '@angular/forms/signals';
 import { NgxErrorControlDirective, NgxErrorFormDirective } from 'ngx-error-stack';
+import { DemoErrorSummaryComponent } from './demo-error-summary.component';
 import { z } from 'zod';
 
 interface DemoZodModel {
@@ -29,7 +30,13 @@ const SIGNUP_SCHEMA = z.object({
 
 @Component({
   selector: 'demo-zod-form',
-  imports: [FormRoot, FormField, NgxErrorFormDirective, NgxErrorControlDirective],
+  imports: [
+    FormRoot,
+    FormField,
+    NgxErrorFormDirective,
+    NgxErrorControlDirective,
+    DemoErrorSummaryComponent,
+  ],
   templateUrl: './demo-zod-form.component.html',
 })
 export class DemoZodFormComponent {
@@ -65,6 +72,8 @@ export class DemoZodFormComponent {
   });
 
   protected readonly modelJson = computed(() => JSON.stringify(this.model(), null, 2));
+
+  protected readonly visibleErrors = computed(() => this.errForm().visibleErrors());
 
   protected readonly showSuccess = computed(() => this.saved() && this.signupForm().valid());
 
