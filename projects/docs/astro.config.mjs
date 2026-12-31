@@ -12,7 +12,7 @@ export default defineConfig({
   site: SITE,
   integrations: [
     starlight({
-      title: 'ngx-error-stack',
+      title: 'Ngx-error-stack',
       components: {
         Banner: './src/components/GlobalBanner.astro',
         SocialIcons: './src/components/SocialIcons.astro',
