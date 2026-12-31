@@ -35,6 +35,12 @@ function supportsBatchMessages(component: NgxErrorComponentType): boolean {
   return !!mirror && mirror.inputs.some((input) => input.propName === 'messages');
 }
 
+/** Input names declared by the component, or `null` when reflection is unavailable. */
+function reflectDeclaredInputs(component: NgxErrorComponentType): Set<string> | null {
+  const mirror = reflectComponentType(component as Type<unknown>);
+  return mirror ? new Set(mirror.inputs.map((input) => input.propName)) : null;
+}
+
 /**
  * Framework-agnostic DOM/ARIA controller used by the Signal Forms
  * `[ngxErrorControl]` directive.
@@ -49,6 +55,13 @@ export class NgxErrorDomController {
   private readonly knownIds = new Set<string>();
   private readonly liveRegion: 'per-error' | 'container';
   private readonly batchMode: boolean;
+  /**
+   * `false` when the configured component violates the contract (missing
+   * `message`/`errorId` inputs, or `messages` for batch mode): rendering
+   * falls back to the default `<span role="alert">` nodes instead of letting
+   * `setInput` throw NG0303 out of change detection.
+   */
+  private readonly customComponentEnabled: boolean;
   private errorElements: HTMLElement[] = [];
   private customComponents: CustomErrorInstance[] = [];
   private batchComponent: {
@@ -72,8 +85,31 @@ export class NgxErrorDomController {
   ) {
     this.errorId = errorId ?? nextNgxErrorId();
     this.liveRegion = liveRegion;
-    this.batchMode = !!customComponent && supportsBatchMessages(customComponent.component);
     this.knownIds.add(this.errorId);
+
+    let enabled = false;
+    this.batchMode = false;
+    if (customComponent) {
+      const declared = reflectDeclaredInputs(customComponent.component);
+      if (declared === null) {
+        // Reflection unavailable (e.g. JIT without metadata): trust the
+        // TypeScript contract and keep the previous behavior.
+        enabled = true;
+        this.batchMode = supportsBatchMessages(customComponent.component);
+      } else if (declared.has('messages')) {
+        this.batchMode = true;
+        enabled = true;
+      } else if (declared.has('message') && declared.has('errorId')) {
+        enabled = true;
+      } else {
+        console.warn(
+          '[ngx-error-stack] The configured errorComponent does not declare the required inputs ' +
+            "(single mode: message + errorId; batch mode: messages + errorIds + errorId). " +
+            'Falling back to the default <span role="alert"> error nodes.',
+        );
+      }
+    }
+    this.customComponentEnabled = enabled;
   }
 
   /** Base id assigned to the first injected error node. */
@@ -105,7 +141,7 @@ export class NgxErrorDomController {
     const items = normalizeTexts(texts);
 
     if (items.length > 0) {
-      if (this.customComponent) {
+      if (this.customComponent && this.customComponentEnabled) {
         if (this.batchMode) {
           this.renderBatchComponent(items);
         } else {

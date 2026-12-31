@@ -71,7 +71,11 @@ The schematic asks for the target project and three options (or pass them as fla
 | `defaultErrorClass` | `string` (space-separated classes)                             | `ngx-error-message` | CSS class(es) applied to the auto-injected error nodes. |
 | `skill`             | boolean                                                        | `true`              | Generate the AI agent skill (`SKILL.md` + references).  |
 
+> CLI flags use dash-case: `--show-on`, `--error-display`, `--default-error-class`, `--skill=false`. The Angular CLI rejects camelCase forms like `--showOn`.
+
 It adds (or updates) `provideErrorStack(...)` in the selected project's `app.config.ts` — using AST patching that follows delegated providers (`providers: appProviders` imported from another file) — adds an `ngx-error-stack:skill` npm script, and generates `.agents/skills/ngx-error-stack/` for AI agents (`--skill`/`--no-skill`, enabled by default). Requires Angular 21.2+.
+
+> `provideErrorStack()` returns `EnvironmentProviders`: register it in `app.config.ts` (or route-level `providers`), not in a standalone component's `providers`. Also make sure your component imports **both** `NgxErrorFormDirective` and `NgxErrorControlDirective` — forgetting the form directive leaves `ngxErrorForm` as a dead attribute with no warning.
 
 Regenerate the skill at any time without re-running `ng add`:
 

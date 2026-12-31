@@ -25,8 +25,10 @@ El schematic pregunta el proyecto destino y tres opciones (o pásalas como flags
 | `defaultErrorClass` | `string` (clases separadas por espacios)                       | `ngx-error-message` | Clase(s) CSS aplicadas a los nodos de error auto-inyectados. |
 | `skill`             | boolean                                                        | `true`              | Genera la skill para agentes de IA (`SKILL.md` + references). |
 
+> Los flags del CLI van en dash-case: `--show-on`, `--error-display`, `--default-error-class`, `--skill=false`. El Angular CLI rechaza la forma camelCase como `--showOn`.
+
 ```bash
-ng add ngx-error-stack --project app --showOn=submit --errorDisplay=all --defaultErrorClass="text-sm text-red-600"
+ng add ngx-error-stack --project app --show-on=submit --error-display=all --default-error-class="text-sm text-red-600"
 ```
 
 <Aside type="tip" title="¿Qué hace ng add?">

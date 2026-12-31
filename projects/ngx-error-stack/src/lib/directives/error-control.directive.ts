@@ -79,8 +79,25 @@ export class NgxErrorControlDirective {
     if (explicit && typeof explicit !== 'string') {
       return toFieldState(explicit);
     }
-    return this.formField?.state() ?? null;
+    return this.readFormFieldState();
   });
+
+  /**
+   * Signal Forms throws NG0950 when `FormField.state()` is read before the
+   * `[formField]` input has received its value — which happens when a binding
+   * that reads form state (e.g. an error summary above the fields) evaluates
+   * first, including during SSR prerender. Until the input is available there
+   * is no field state and therefore no errors to show, so `null` is safe. The
+   * read still registers the input as a dependency, so this computed re-runs
+   * (and succeeds) as soon as the value arrives.
+   */
+  private readFormFieldState(): FieldStateLike | null {
+    try {
+      return this.formField?.state() ?? null;
+    } catch {
+      return null;
+    }
+  }
 
   private readonly isSubmitted = computed(
     () => this.submitted() ?? this.formDirective?.submitted() ?? false,
