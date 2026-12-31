@@ -1,74 +1,95 @@
-# ngx-error-stack
+<div align="center">
 
-**Zero-boilerplate, accessible, signal-first validation error engine for Angular Signal Forms — configured in one `ng add` command.**
+# 🛡️ ngx-error-stack
 
-`ngx-error-stack` is the validation companion of the `ngx-*-stack` family. It is built exclusively on top of `@angular/forms/signals` for Angular 21.2+ and 22, works without Zone.js, ships no CSS, and takes care of the accessibility wiring (`aria-invalid`, `aria-describedby`, focus management) for you.
+[![npm version](https://img.shields.io/npm/v/ngx-error-stack.svg?style=flat-square)](https://www.npmjs.com/package/ngx-error-stack) [![license](https://img.shields.io/npm/l/ngx-error-stack.svg?style=flat-square)](https://github.com/WanderleeDev/ngx-error-stack/blob/main/LICENSE) [![angular](https://img.shields.io/badge/angular-v21.2+-dd0031.svg?style=flat-square&logo=angular)](https://angular.dev/) [![signal forms](https://img.shields.io/badge/signal%20forms-native-a78bfa.svg?style=flat-square)](https://angular.dev/guide/forms/signals) [![zoneless](https://img.shields.io/badge/zoneless-ready-4ade80.svg?style=flat-square)](https://angular.dev/guide/zoneless) [![a11y](https://img.shields.io/badge/a11y-built--in-22d3ee.svg?style=flat-square)](https://ngx-error-stack-docs.wanderlee.site/guides/accessibility/) [![AI Skill](https://img.shields.io/badge/AI%20Skill-ready-6366f1.svg?style=flat-square)](https://ngx-error-stack-docs.wanderlee.site/guides/agent-integration/)
 
-## Features
+**Zero-boilerplate, accessible, signal-first validation error engine for Angular Signal Forms — configured in one `ng add`.**
 
-- **Signal-first & zoneless native:** built only for Signal Forms (`@angular/forms/signals`); no `NgModule` and no legacy forms.
-- **Headless & Tailwind-ready:** you own the DOM and the classes; nothing is imposed.
-- **Accessible by default:** `role="alert"`, `aria-invalid`, `aria-describedby`, and focus on the first invalid control on submit.
-- **Message resolution in three levels:** explicit schema `message` → global catalog → safe fallback.
-- **Default catalog + custom overrides:** a default catalog is included; any `messages` you configure are merged over it automatically, so you only override the keys you need.
-- **Multi-error:** show only the first error per field (default) or all of them with `errorDisplay: 'all'`, preserving the error order returned by Signal Forms (validator registration order, or the schema's issue order for Zod/Standard Schema).
-- **Bring your own summary:** `ngxErrorForm.visibleErrors()` exposes every visible error (`errorId`, `controlId`, `kind`, `message`, `label`, `focus()`) so you can render your own summary; the library stays headless.
-- **Zero-HTML directive:** `[ngxErrorControl]` injects the error node(s) and wires ARIA automatically; custom markup is handled through `errorComponent`.
-- **Custom error component:** register your own component with `provideErrorStack({ errorComponent })` and keep the same timing, message resolution, ARIA and focus behaviour.
-- **i18n-friendly:** integrate `@angular/localize` (compile-time) or runtime libraries (Transloco, ngx-translate) through the `messages` formatters; see [Internationalization](#internationalization-i18n).
-- **Automated CLI:** `ng add ngx-error-stack` configures `app.config.ts` and generates `.agents/skills/ngx-error-stack/SKILL.md` for AI coding agents (Cursor, Claude Code, Windsurf, Gemini CLI, ...).
+`ngx-error-stack` is the validation companion of the `ngx-*-stack` family. It is built exclusively on top of `@angular/forms/signals` for Angular 21.2+ and 22, works without Zone.js, ships no CSS, and takes care of the accessibility wiring (`role="alert"`, `aria-invalid`, `aria-describedby`, focus management) for you.
 
-## Entry points
+[📚 Documentation](https://ngx-error-stack-docs.wanderlee.site/) · [🎮 Live Demo](https://ngx-error-stack-dev.wanderlee.site/) · [⭐ Star on GitHub](https://github.com/WanderleeDev/ngx-error-stack)
 
-| Entry point            | Contents                                                                                                         | Angular version |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------- |
-| `ngx-error-stack`      | Signal Forms directive/component + shared configuration, resolver, form directive and ARIA controller           | 21.2+ / 22.x    |
-| `ngx-error-stack/core` | Framework-agnostic pieces (`provideErrorStack`, `ErrorResolverService`, `ngxErrorForm`, `NgxErrorDomController`) | 21.2+ / 22.x    |
+![ngx-error-stack banner](https://raw.githubusercontent.com/WanderleeDev/ngx-error-stack/refs/heads/main/projects/docs/public/banner.png)
 
-The primary entry point re-exports `ngx-error-stack/core`, so applications import everything from `ngx-error-stack`.
+</div>
 
-## Compatibility
+---
 
-| Angular | Supported | Notes                                                                  |
-| ------- | --------- | ---------------------------------------------------------------------- |
-| 21.2.x  | Yes       | Signal Forms is experimental; `[formRoot]` and `submission` available  |
-| 22.x    | Yes       | Signal Forms is stable                                                 |
-| ≤ 21.1  | No        | Signal Forms is not available (or lacks `FormRoot` and `submission`)   |
+## 💡 Why ngx-error-stack?
 
-`ngx-error-stack` depends only on the surface of `FieldState` (`invalid`, `touched`, `dirty`, `errors`) and `ValidationError` (`kind`, `message`, optional `issue` for Standard Schema errors).
+Wiring validation messages by hand looks simple until accessibility, multiple errors, and custom components enter production:
 
-## Installation
+| Production concern | DIY validation wiring | `ngx-error-stack` |
+| :--- | :--- | :--- |
+| **ARIA wiring** | Manually toggle `aria-invalid` and `aria-describedby` per field | Automatic, preserving your existing tokens and bindings |
+| **Live regions** | Hand-rolled `role="alert"` nodes with inconsistent ids | Deterministic ids, container or per-error announcements |
+| **Multiple errors per field** | Custom list rendering and ordering logic | `errorDisplay: 'all'` preserving Signal Forms error order |
+| **Custom error markup** | Rewrite timing, resolution, and cleanup logic | `NgxErrorComponentContract` / batch contract keep all behaviour |
+| **Submit UX** | Manual submitted state, first-invalid focus, scroll | `ngxErrorForm` handles submit tracking, focus, and announcements |
+| **Radios & checkboxes** | Group ARIA is easy to get wrong | Group ownership via `fieldset` / `radiogroup` / `group` |
+| **Error summary** | Duplicate error state to render a list | `ngxErrorForm.visibleErrors()` exposes every visible error |
+
+**100% headless:** no CSS, no components, no DOM wrappers are imposed — style your fields with Tailwind CSS, Angular Material, or plain CSS.
+
+> **Lightweight by design**
+>
+> The npm package also ships the `ng-add` schematic and AI skill templates, so its download and unpacked size look larger than the runtime. None of that tooling reaches your app: the library is fully tree-shakeable and has **zero third-party runtime dependencies** besides `tslib` (and the schematic tooling, which is build-time only).
+
+---
+
+## 🚀 Features
+
+- **⚡ Single Command Setup:** Fully configured via standard `ng add ngx-error-stack`.
+- **🧱 Signal Forms Native:** Built only for `@angular/forms/signals` (Angular 21.2+ / 22); no `NgModule`, no legacy forms.
+- **♿ Accessible by Default:** `role="alert"` live regions, `aria-invalid`, `aria-describedby`, `aria-required`, focus on the first invalid control, and submit announcements.
+- **🧾 Multi-Error Support:** Show the first error per field or all of them with `errorDisplay: 'all'`, preserving validator or Standard Schema issue order.
+- **📣 Configurable Live Regions:** Choose a single container `role="alert"` or one node per error (`errorLiveRegion`).
+- **🎨 Custom Error Components:** Per-error or batch (one instance receiving all messages) with the same timing, resolution, and ARIA behaviour.
+- **📋 Bring Your Own Summary:** `visibleErrors()` exposes every visible error (`errorId`, `controlId`, `kind`, `message`, `label`, `focus()`).
+- **🌍 i18n Friendly:** Works with `@angular/localize`, Transloco, ngx-translate, or any reactive translator through message formatters.
+- **🔌 Standard Schema Ready:** Structural support for Zod, Valibot, and any `validateStandardSchema()` validator.
+- **🤖 AI Code Assistants Integration:** Work with AI coding assistants using the generated `SKILL.md` standard.
+
+---
+
+## 📦 Installation
+
+### Angular CLI
 
 ```bash
 ng add ngx-error-stack
 ```
 
-The schematic asks for one option (or pass it as a flag) and requires Angular 21.2+:
-
-| Option   | Values                                                         | Default             | Description                            |
-| -------- | -------------------------------------------------------------- | ------------------- | -------------------------------------- |
-| `showOn` | `touched`, `dirty`, `touched-or-submit`, `submit`, `immediate` | `touched-or-submit` | When validation errors become visible. |
+The schematic adds `provideErrorStack(...)` to your `app.config.ts` (idempotent) and generates `.agents/skills/ngx-error-stack/SKILL.md` for AI agents. Requires Angular 21.2+.
 
 ```bash
 ng add ngx-error-stack --showOn=submit
 ```
 
-The schematic:
-
-1. Adds `provideErrorStack(...)` to the `providers` of every `app.config.ts` in the workspace (idempotent: running it again leaves an existing configuration untouched). It aborts with a clear message on Angular versions below 21.2.
-2. Generates `.agents/skills/ngx-error-stack/SKILL.md` so AI agents follow the library conventions, including i18n and multi-error guidance.
-
-Manual installation:
+### Nx monorepo
 
 ```bash
-npm install ngx-error-stack
+nx add ngx-error-stack
+nx g ngx-error-stack:ng-add --project <app-name>
 ```
 
-## Quick start
+### Bun
 
-### 1. Configure the library (`app.config.ts`)
+```bash
+bun add ngx-error-stack
+ng generate ngx-error-stack:ng-add
+```
 
-```ts
+---
+
+## 🛠️ Quick Start
+
+### 1. Register the provider
+
+`ng add` configures this for you. Manual setup in `app.config.ts`:
+
+```typescript
 import { ApplicationConfig } from '@angular/core';
 import { provideErrorStack } from 'ngx-error-stack';
 
@@ -85,11 +106,11 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-`provideErrorStack()` has a sensible default configuration even if you do not call it, but registering it is recommended so messages are centralized.
+`provideErrorStack()` has a sensible default configuration even if you do not call it, but registering it is recommended so messages are centralized. See [Configuration](https://ngx-error-stack-docs.wanderlee.site/guides/configuration/) for all options.
 
 ### 2. Create the Signal Form
 
-```ts
+```typescript
 import { Component, signal } from '@angular/core';
 import { FormField, FormRoot, email, form, minLength, required } from '@angular/forms/signals';
 import { NgxErrorControlDirective, NgxErrorFormDirective } from 'ngx-error-stack';
@@ -132,50 +153,31 @@ export class LoginComponent {
 
 It reads the field from `[formField]`, injects one `<span role="alert">` per visible error right after the input, applies `defaultErrorClass`, and toggles `aria-invalid` and `aria-describedby` (preserving any static or dynamically bound tokens you already had).
 
-You can also bind the field explicitly when there is no `[formField]` on the element:
+| Directive | Key API |
+| :--- | :--- |
+| **`ngxErrorForm`** | `submitted`, `visibleErrors()`, `hasErrors()`, `preventDefault`, `resetSubmission()` |
+| **`ngxErrorControl`** | Auto-injected error node(s), ARIA wiring, group ownership, explicit `[ngxErrorControl]="field"` binding |
 
-```html
-<input [ngxErrorControl]="loginForm.email" [submitted]="errForm.submitted()" />
-```
+> **Tip:** You can bind the field explicitly when there is no `[formField]` on the element: `<input [ngxErrorControl]="loginForm.email" [submitted]="errForm.submitted()" />`. It also works on custom control wrappers.
 
-The directive works on any element (for example a custom control wrapper); it injects the error node after the host and falls back to focusing a focusable descendant on submit. To replace the default `<span role="alert">` markup, register a custom `errorComponent` (see [Custom error component](#custom-error-component)).
+---
 
-## Multiple errors
+## 🧾 Multiple Errors & Live Regions
 
 By default each field renders only its first error. Set `errorDisplay: 'all'` to render every error for a field:
 
-```ts
+```typescript
 provideErrorStack({
   errorDisplay: 'all', // 'first' (default) | 'all'
 });
 ```
 
-- With `errorDisplay: 'all'`, `ngxErrorControl` renders the messages inside a **single container live region** by default: one `<span role="alert" id="ngx-error-N">` holding one child `<span>` per message, so screen readers announce them as a block and `aria-describedby` points to a single id. Set `errorLiveRegion: 'per-error'` to render one `role="alert"` node per message with its own id instead (useful to link individual errors from a summary). With a custom `errorComponent`, the contract decides the mode: see [Custom error component](#custom-error-component).
-- Errors are rendered in the order returned by Signal Forms (`errors()`): validator registration order for native validators, or the schema's issue order for `validateStandardSchema()`. With `errorDisplay: 'first'`, the first error in that order is displayed. If you need a different order, register your validators in that order in the form schema.
+- With `errorDisplay: 'all'`, `ngxErrorControl` renders messages inside a **single container live region** by default: one `<span role="alert" id="ngx-error-N">` holding one child `<span>` per message. Set `errorLiveRegion: 'per-error'` to render one `role="alert"` node per message with its own id.
+- Errors keep the order returned by Signal Forms (`errors()`): validator registration order for native validators, or the schema's issue order for `validateStandardSchema()`.
 
-### Standard Schema (Zod, Valibot, ...)
+### 📋 Error summary with `visibleErrors()`
 
-Angular's Signal Forms exposes `validateStandardSchema(path, schema)` for Standard Schema-compatible validators:
-
-```ts
-import { z } from 'zod';
-import { form, validateStandardSchema } from '@angular/forms/signals';
-
-const signupSchema = z.object({
-  email: z.string().min(1, 'Email is required').email('Enter a valid email'),
-  password: z.string().min(8, 'At least 8 characters').regex(/\d/, 'Include a number'),
-});
-
-readonly signupForm = form(this.model, (path) => {
-  validateStandardSchema(path, signupSchema);
-});
-```
-
-Zod issues arrive with `kind: 'standardSchema'`, `issue.code` and `issue.message`. Each issue becomes an error on its field, so a field can have multiple errors (for example `too_small` and `invalid_format`); use `errorDisplay: 'all'` to display all of them. The library does not depend on Zod or Standard Schema: it only reads the error object structurally.
-
-## Error summary with `visibleErrors()`
-
-The library intentionally does not ship a summary component. Instead, `ngxErrorForm` exposes a signal with every currently visible error for the controls registered through `ngxErrorControl`:
+The library intentionally does not ship a summary component. Instead, `ngxErrorForm` exposes a signal with every currently visible error:
 
 ```html
 <form [formRoot]="signupForm" ngxErrorForm #errForm="ngxErrorForm">
@@ -195,26 +197,17 @@ The library intentionally does not ship a summary component. Instead, `ngxErrorF
 }
 ```
 
-Each `ErrorSummaryItem` has:
+Each `ErrorSummaryItem` exposes `errorId`, `controlId`, `kind`, `message`, `label`, and `focus()`. Items are returned in DOM order and preserve the error order returned by Signal Forms for each field.
 
-| Field       | Description                                                                 |
-| ----------- | --------------------------------------------------------------------------- |
-| `errorId`   | Id of the inline error node (or its deterministic id if not rendered inline). |
-| `controlId` | Id of the associated control, when it has one.                              |
-| `kind`      | Validator `kind` (`required`, `email`, `standardSchema`, ...).              |
-| `message`   | Resolved error message.                                                     |
-| `label`     | Accessible label resolved from `aria-label`, `aria-labelledby` or `<label>`. |
-| `focus()`   | Focuses the associated control.                                             |
+---
 
-Items are returned in DOM order and preserve the error order returned by Signal Forms for each field. `errorDisplay` only affects inline rendering, not `visibleErrors()`. Use `errForm.hasErrors()` as a short check for whether there is at least one visible error.
+## 🎨 Custom Error Component
 
-## Custom error component
+Replace the built-in `<span role="alert">` with your own component without losing any library behaviour (`showOn`, message resolution, ARIA on the control, focus management, and cleanup).
 
-You can replace the built-in `<span role="alert">` with your own component without losing any library behaviour (`showOn`, message resolution, `aria-invalid` / `aria-describedby` on the control, focus on the first invalid control and cleanup).
+**1. Implement `NgxErrorComponentContract` (one instance per error):**
 
-**1. Implement `NgxErrorComponentContract`:**
-
-```ts
+```typescript
 import { Component, input } from '@angular/core';
 import { NgxErrorComponentContract } from 'ngx-error-stack';
 
@@ -230,24 +223,22 @@ export class BubbleErrorComponent implements NgxErrorComponentContract {
 
 **2. Register it in `provideErrorStack()`:**
 
-```ts
+```typescript
 provideErrorStack({
   showOn: 'touched-or-submit',
   errorComponent: BubbleErrorComponent,
 });
 ```
 
-**3. Keep using `[ngxErrorControl]` as usual.** The custom component is rendered in the same place (right after the control), receives the resolved message and a unique `errorId`, updates its inputs when the error changes, and is destroyed when the error hides. With `errorDisplay: 'all'`, one instance is rendered per visible error.
+**3. Keep using `[ngxErrorControl]` as usual.**
 
-- **You own the accessibility markup of your component:** it must render an element with `[id]="errorId()"` and `role="alert"` so `aria-describedby` resolves and assistive technologies announce the error. The library does not inject `role="alert"` or the id into your template — it only passes the inputs and wires the host control's ARIA. Both contracts document this requirement in their JSDoc (`NgxErrorComponentContract` and `NgxErrorComponentBatchContract`).
-- `defaultErrorClass` applies only to the built-in `<span>`; style your component with your own classes.
-- The library still owns the ARIA on the control (`aria-invalid` and `aria-describedby`, preserving your tokens), `showOn`, message resolution and focus management.
+> **Accessibility is your responsibility in custom components:** your template must render `[id]="errorId()"` and `role="alert"` so `aria-describedby` resolves and assistive technologies announce the error. Both contracts document this requirement in their JSDoc.
 
 ### Batch mode: one component for all errors
 
-If you prefer a single instance that receives every visible message (the custom-component counterpart of `errorLiveRegion: 'container'`), implement `NgxErrorComponentBatchContract` instead — declare a `messages` input and the library switches to batch mode automatically:
+Implement `NgxErrorComponentBatchContract` instead — declare a `messages` input and the library switches to batch mode automatically (the custom-component counterpart of `errorLiveRegion: 'container'`):
 
-```ts
+```typescript
 import { Component, input } from '@angular/core';
 import { NgxErrorComponentBatchContract } from 'ngx-error-stack';
 
@@ -268,112 +259,44 @@ export class ErrorListComponent implements NgxErrorComponentBatchContract {
 }
 ```
 
-- One instance is rendered no matter how many errors are visible; `messages()` holds every message in Signal Forms order and is updated on each change. The instance is destroyed when the last error hides.
-- Ids are unique and never collide: `errorId()` is the container id (e.g. `ngx-error-7`) and goes to `aria-describedby`; `errorIds()` holds one id per message with a 1-based suffix (`ngx-error-7-1`, `ngx-error-7-2`, ...) and matches what `visibleErrors()` exposes.
-- As in per-error mode, **the component must render `[id]="errorId()"` and `role="alert"` on its container** — the library never modifies your template. Without `role="alert"` the messages are still associated via `aria-describedby`, but they are not announced as a live region when they appear.
-- The mode is detected from the component (a `messages` input means batch); no configuration is needed. `errorLiveRegion` only applies to the built-in error nodes.
+One instance is rendered no matter how many errors are visible; `errorId()` is the container id, and `errorIds()` holds one unique id per message (`ngx-error-7-1`, `ngx-error-7-2`, ...). The mode is detected from the component (a `messages` input means batch); no configuration is needed.
 
-## Display strategies
+---
 
-Set globally with `provideErrorStack({ showOn })`:
+## ♿ Accessibility
 
-| Strategy            | Error is visible when…                                                     |
-| ------------------- | -------------------------------------------------------------------------- |
-| `immediate`         | the field is invalid.                                                      |
-| `touched`           | the field is invalid and touched.                                          |
-| `dirty`             | the field is invalid and dirty.                                            |
-| `submit`            | the field is invalid and the form was submitted.                           |
-| `touched-or-submit` | the field is invalid and (touched or the form was submitted). **Default.** |
+- Error nodes use `role="alert"` (assertive live region); with `errorDisplay: 'all'` messages are wrapped in a single container by default (`errorLiveRegion: 'per-error'` to split them).
+- Fields with a `required` validator get `aria-required="true"` while required (restored or removed only when the library owns it).
+- **Group controls (radios / checkboxes):** when native radio/checkbox controls carrying `ngxErrorControl` live inside a `<fieldset>`, `[role="radiogroup"]`, or `[role="group"]`, the group owns `aria-invalid`, `aria-describedby`, and the error node. `<legend>` is used as the label in `visibleErrors()`, and submit focuses the first focusable control inside the group.
+- `ngxErrorControl` sets `aria-invalid="true"` and adds its error node id(s) to `aria-describedby` while errors are visible, then removes only its own ids — existing tokens and dynamic bindings are preserved.
+- `ngxErrorForm` prevents native page reloads, focuses and scrolls to the first invalid control on submit, and clears the submitted state on native `reset` (use `resetSubmission()` for programmatic resets). Scrolling uses `behavior: 'auto'`, so animation and `prefers-reduced-motion` are decided by your CSS `scroll-behavior`.
+- On submit, `ngxErrorForm` announces the number of visible errors through a hidden polite live region (`role="status"`). Customize with `submitAnnouncement: (count) => '...'` or disable with `submitAnnouncement: false`.
 
-## Message resolution
+---
 
-`ErrorResolverService` resolves messages in this order:
+## 🔌 Standard Schema (Zod, Valibot, ...)
 
-1. **Standard Schema formatter** (only for `kind: 'standardSchema'`): if `messages.standardSchema` is configured, it is used first. It receives the full error including `error.issue` (`code`, `message`, `path`). If it returns a blank string or throws, resolution falls through to the issue message.
-2. **Explicit message** from the Signal Forms schema:
-   ```ts
-   required(path.email, { message: 'We need your email to sign you in' });
-   ```
-3. **Global catalog** keyed by validator `kind`:
-   ```ts
-   provideErrorStack({
-     messages: {
-       required: () => 'Campo obligatorio',
-       minLength: ({ minLength }) => `Mínimo ${minLength} caracteres`,
-       taken: ({ value }) => `${value} ya está registrado`,
-     },
-   });
-   ```
-   Formatters receive the full Signal Forms error object, so validator parameters (`minLength`, `maxLength`, `min`, `max`, `pattern`, custom fields) are available for interpolation.
-4. **Safe fallback:** `Invalid field (<kind>)`.
+```typescript
+import { z } from 'zod';
+import { form, validateStandardSchema } from '@angular/forms/signals';
 
-The default catalog is exported as `NGX_DEFAULT_ERROR_MESSAGES`. Custom `messages` are merged over it automatically, so you only override what you need. `ErrorResolverService.resolveAll(errors)` returns every error resolved, preserving the order returned by Signal Forms.
+const signupSchema = z.object({
+  email: z.string().min(1, 'Email is required').email('Enter a valid email'),
+  password: z.string().min(8, 'At least 8 characters').regex(/\d/, 'Include a number'),
+});
 
-## Internationalization (i18n)
-
-Internationalization is external to the library: the default catalog is a plain set of messages, and you translate or replace it through `provideErrorStack({ messages })`. `@angular/localize` does **not** automatically translate the library defaults; override the keys with `$localize` messages instead.
-
-### `@angular/localize` (compile-time)
-
-Add `$localize` to the message formatters you want to localize, then use the standard Angular workflow (`ng extract-i18n`, translation files, `ng build --localize`):
-
-```ts
-import { provideErrorStack } from 'ngx-error-stack';
-
-export const appConfig = {
-  providers: [
-    provideErrorStack({
-      messages: {
-        required: () => $localize`:@@errors.required:This field is required`,
-        minLength: ({ minLength }) =>
-          $localize`:@@errors.minLength:Minimum length is ${minLength}:minLength: characters`,
-      },
-    }),
-  ],
-};
-```
-
-Custom `messages` are merged over the default catalog automatically, so you can translate only the keys you use. Each locale is a separate build, as with any `@angular/localize` app.
-
-### Runtime i18n (Transloco, ngx-translate, ...)
-
-Put the translator call inside the message formatter. Formatters are evaluated inside a `computed`, so reading a translation signal makes messages update reactively when the language changes:
-
-```ts
-provideErrorStack({
-  messages: {
-    required: () => translate('errors.required'),
-  },
+readonly signupForm = form(this.model, (path) => {
+  validateStandardSchema(path, signupSchema);
 });
 ```
 
-### Translating Standard Schema / Zod messages
+Zod issues arrive with `kind: 'standardSchema'` and each issue becomes an error on its field; use `errorDisplay: 'all'` to display all of them. The library does not depend on Zod or Standard Schema — it only reads the error object structurally.
 
-Zod issues arrive with their own `message` (used by default). To centralize or translate them, configure `messages.standardSchema`; it receives the full error and takes precedence over the issue message:
+---
 
-```ts
-provideErrorStack({
-  messages: {
-    standardSchema: (error) => {
-      const issue = (error as { issue?: { code?: string; message?: string } }).issue;
-      switch (issue?.code) {
-        case 'too_small':
-          return translate('errors.too_small');
-        case 'invalid_format':
-          return translate('errors.invalid_format');
-        default:
-          return issue?.message ?? 'Invalid value';
-      }
-    },
-  },
-});
-```
+## ⚙️ Configuration
 
-You can also localize Zod itself with its own locale configuration; in that case its issue messages are already translated and you do not need `messages.standardSchema`.
-
-## Configuration
-
-```ts
+```typescript
 export interface ErrorStackConfig {
   showOn?: ErrorDisplayStrategy; // default: 'touched-or-submit'
   focusFirstInvalidOnSubmit?: boolean; // default: true
@@ -386,53 +309,44 @@ export interface ErrorStackConfig {
 }
 ```
 
-- `focusFirstInvalidOnSubmit` uses the controls registered through `ngxErrorControl` (DOM order) and falls back to `[aria-invalid="true"], .ng-invalid`.
-- `defaultErrorClass` accepts several classes separated by spaces, e.g. `'text-sm text-red-600'`.
-- `errorComponent` replaces the built-in error nodes injected by `[ngxErrorControl]`; see [Custom error component](#custom-error-component).
-- `errorLiveRegion` controls how several visible errors are announced. The default is `'container'` when `errorDisplay: 'all'` (one `role="alert"` node holding one message child per error) and `'per-error'` when `errorDisplay: 'first'`. `'container'` only affects the built-in error nodes, not a custom `errorComponent`.
-- `submitAnnouncement` controls the hidden `role="status"` live region injected inside `<form ngxErrorForm>`: on submit it announces how many errors are visible (`The form has N errors`). Pass a function to customize the text (e.g. for i18n) or `false` to disable it.
+| Strategy | Error is visible when… |
+| :--- | :--- |
+| `immediate` | the field is invalid. |
+| `touched` | the field is invalid and touched. |
+| `dirty` | the field is invalid and dirty. |
+| `submit` | the field is invalid and the form was submitted. |
+| `touched-or-submit` | the field is invalid and (touched or the form was submitted). **Default.** |
 
-## Accessibility
+Message resolution order: Standard Schema formatter → explicit schema `message` → global catalog (merged over `NGX_DEFAULT_ERROR_MESSAGES`) → safe fallback.
 
-- Error nodes have `role="alert"` (an assertive live region). With `errorDisplay: 'all'` the messages are wrapped by default in a single `role="alert"` container (announced as one block, `aria-describedby` points to one id). Set `errorLiveRegion: 'per-error'` to keep one `role="alert"` node per message with its own id — useful to link individual errors from a custom summary.
-- Fields with a `required` validator get `aria-required="true"` while the field is required (the attribute is restored or removed only when the library owns it).
-- **Group controls (radios / checkboxes):** when native `<input type="radio">` or `<input type="checkbox">` controls carrying `ngxErrorControl` live inside a group container (`<fieldset>`, `[role="radiogroup"]` or `[role="group"]`), the group owns the ARIA and the error node: `aria-invalid` / `aria-describedby` are set on the group element, a single error node is injected after it, and the other controls in the group stay passive (no duplicate messages, no per-radio ARIA). The `<legend>` is used as the label in `visibleErrors()`, and submit focuses the first focusable control inside the group. Controls outside a group container keep the regular per-control behaviour.
-- `ngxErrorControl` sets `aria-invalid="true"` and adds its error node id(s) to `aria-describedby` while errors are visible, then removes only its own ids. Existing tokens and dynamic `[attr.aria-describedby]` / `[attr.aria-invalid]` bindings are preserved.
-- `ngxErrorForm` prevents the native form submission (page reload) by default, including on plain `<form ngxErrorForm>` elements without `[formRoot]`. Use `[preventDefault]="false"` to keep the native submit. It also focuses and scrolls to the first invalid control on submit, skipping non-focusable controls and falling back to focusable descendants. Scrolling uses `behavior: 'auto'`, so the animation (and `prefers-reduced-motion` handling) is decided by your CSS `scroll-behavior`, not by the library.
-- `ngxErrorForm` clears the submitted state automatically on the native `reset` event; call `errForm.resetSubmission()` when resetting programmatically (`form.reset()`).
-- On submit, `ngxErrorForm` announces the number of visible errors through a hidden polite live region (`role="status"`), so screen-reader users get form-level feedback even when focus moves. Customize with `submitAnnouncement: (count) => '...'` or disable with `submitAnnouncement: false`.
+---
 
-## API
+## 📚 Documentation
 
-| Export                                                                                                               | Kind             | Description                                                                |
-| -------------------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------------- |
-| `provideErrorStack(config?)`                                                                                         | function         | Registers `NGX_ERROR_STACK_CONFIG`.                                        |
-| `NGX_ERROR_STACK_CONFIG`                                                                                             | `InjectionToken` | Resolved configuration.                                                    |
-| `ErrorResolverService`                                                                                               | service          | `resolve(error)` and `resolveAll(errors)`.                                 |
-| `NgxErrorFormDirective` (`ngxErrorForm`)                                                                             | directive        | Submit tracking + auto-focus + native submit prevention; exposes `submitted`, `visibleErrors`, `hasErrors`, `preventDefault` and `resetSubmission()`. |
-| `NgxErrorControlDirective` (`ngxErrorControl`)                                                                       | directive        | Auto-injected error node(s) + ARIA wiring.                                 |
-| `NGX_DEFAULT_ERROR_MESSAGES`                                                                                         | const            | Default message catalog (override with `messages`).                        |
-| `NgxErrorComponentContract`, `NgxErrorComponentBatchContract`, `NgxErrorComponentType`              | types            | Contracts (per-error and batch container) and component type for custom error components. |
-| `ErrorStackConfig`, `ErrorDisplayStrategy`, `ErrorDisplayMode`, `ErrorMessageFn`, `SignalValidationError`, `ResolvedError`, `ErrorSummaryItem`, `FieldStateLike`, `FieldLike` | types            | Public types.                                                              |
+- **[Quick Start](https://ngx-error-stack-docs.wanderlee.site/guides/quick-start/)** — get a form running in minutes.
+- **[Getting Started](https://ngx-error-stack-docs.wanderlee.site/guides/getting-started/)** — installation and schematic details.
+- **[Configuration](https://ngx-error-stack-docs.wanderlee.site/guides/configuration/)** — all options and display strategies.
+- **[Messages & i18n](https://ngx-error-stack-docs.wanderlee.site/guides/messages-i18n/)** — catalogs, formatters, `@angular/localize`, Transloco.
+- **[Multi-error & Live Regions](https://ngx-error-stack-docs.wanderlee.site/guides/multi-error/)** — `errorDisplay` and `errorLiveRegion`.
+- **[Custom Error Component](https://ngx-error-stack-docs.wanderlee.site/guides/custom-error-component/)** — per-error and batch contracts.
+- **[Accessibility](https://ngx-error-stack-docs.wanderlee.site/guides/accessibility/)** — ARIA wiring, groups, announcements.
+- **[Zod & Standard Schema](https://ngx-error-stack-docs.wanderlee.site/guides/standard-schema/)** — structural schema support.
+- **[Error Summary](https://ngx-error-stack-docs.wanderlee.site/guides/error-summary/)** — consuming `visibleErrors()`.
+- **[Testing](https://ngx-error-stack-docs.wanderlee.site/guides/testing/)** — testing strategies for the library.
+- **[AI Agent Integration](https://ngx-error-stack-docs.wanderlee.site/guides/agent-integration/)** — generated `SKILL.md` for coding assistants.
+- **[API Reference](https://ngx-error-stack-docs.wanderlee.site/reference/api/)** — directives, tokens, services, and types.
+- **[Common Errors](https://ngx-error-stack-docs.wanderlee.site/reference/errors/)** — troubleshooting.
 
-## Roadmap
+---
 
-- **v0.1.0:** core MVP (`provideErrorStack`, `ngxErrorForm`).
-- **v0.2.0:** zero-HTML `[ngxErrorControl]` directive.
-- **v0.3.0:** `ng add` schematic + `SKILL.md` generation.
-- **v1.0.0 (current):** Signal Forms only — Angular 21.2+/22, shared `ngx-error-stack/core` entry point, simplified `ng add`, multi-error, `visibleErrors()` and Standard Schema support.
+## 🤝 Support
 
-## Development
+If `ngx-error-stack` saves you time, consider giving the repository a **star on GitHub** — it helps other Angular developers discover the project.
 
-This repository is a classic Angular CLI workspace containing the library in `projects/ngx-error-stack`.
+- [Star the repo](https://github.com/WanderleeDev/ngx-error-stack)
+- [Report a bug or request a feature](https://github.com/WanderleeDev/ngx-error-stack/issues)
+- [Explore the docs](https://ngx-error-stack-docs.wanderlee.site/)
 
-```bash
-npm test                # Vitest unit tests for the library
-npm run test:schematics # ng-add schematic tests
-npm run build           # ng-packagr build + compiled schematics + assets into dist/ngx-error-stack
-npm run pack            # build and create ngx-error-stack-1.0.0.tgz
-npm start               # build the library and serve the demo/docs app (projects/demo)
-npm run build:demo      # build library + schematics + demo app
-npm run test:demo       # demo app tests
-npm run test:all        # library + schematics + demo tests
-```
+## 📄 License
+
+MIT © [WanderleeDev](https://github.com/WanderleeDev)
