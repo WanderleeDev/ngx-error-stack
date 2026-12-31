@@ -57,11 +57,11 @@ jobs:
           DOMAIN="ngx-error-stack-docs.wanderlee.site"
 
           # Attach the domain to the Pages project (ignored if already attached).
-          ATTACH=$(curl -s -X POST "https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/pages/projects/ngx-error-stack-docs/domains" \
+          ATTACH_CODE=$(curl -s -o /tmp/attach.json -w '%{http_code}' -X POST "https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/pages/projects/ngx-error-stack-docs/domains" \
             -H "Authorization: Bearer ${TOKEN}" \
             -H "Content-Type: application/json" \
             --data "{\"name\":\"${DOMAIN}\"}" || true)
-          echo "Attach domain response: ${ATTACH:0:300}"
+          echo "Attach domain HTTP ${ATTACH_CODE}: $(head -c 300 /tmp/attach.json 2>/dev/null)"
 
           # Create the proxied CNAME record only when it does not exist yet.
           ZONES=$(curl -s "https://api.cloudflare.com/client/v4/zones?name=wanderlee.site" \
