@@ -61,18 +61,19 @@ Wiring validation messages by hand looks simple until accessibility, multiple er
 ng add ngx-error-stack
 ```
 
-The schematic asks three questions (or pass them as flags):
+The schematic asks for the target project and three options (or pass them as flags):
 
 | Option              | Values                                                         | Default             | Description                                             |
 | ------------------- | -------------------------------------------------------------- | ------------------- | ------------------------------------------------------- |
+| `project`           | project name from `angular.json`                               | Angular CLI project | Application to configure.                               |
 | `showOn`            | `touched`, `dirty`, `touched-or-submit`, `submit`, `immediate` | `touched-or-submit` | When validation errors become visible.                  |
 | `errorDisplay`      | `first`, `all`                                                 | `first`             | Show only the first error per field or every error.     |
 | `defaultErrorClass` | `string` (space-separated classes)                             | `ngx-error-message` | CSS class(es) applied to the auto-injected error nodes. |
 
-It adds `provideErrorStack(...)` to your `app.config.ts` (idempotent) and generates `.agents/skills/ngx-error-stack/SKILL.md` for AI agents. Requires Angular 21.2+.
+It adds (or updates) `provideErrorStack(...)` in the selected project's `app.config.ts` — using AST patching that follows delegated providers (`providers: appProviders` imported from another file) — and generates `.agents/skills/ngx-error-stack/SKILL.md` for AI agents. Requires Angular 21.2+.
 
 ```bash
-ng add ngx-error-stack --showOn=submit --errorDisplay=all --defaultErrorClass="text-sm text-red-600"
+ng add ngx-error-stack --project app --showOn=submit --errorDisplay=all --defaultErrorClass="text-sm text-red-600"
 ```
 
 ### Nx monorepo

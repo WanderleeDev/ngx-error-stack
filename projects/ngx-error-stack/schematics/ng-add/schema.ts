@@ -2,6 +2,8 @@ export type NgAddShowOn = 'touched' | 'dirty' | 'touched-or-submit' | 'submit' |
 export type NgAddErrorDisplay = 'first' | 'all';
 
 export interface Schema {
+  /** Name of the Angular project to configure. */
+  project: string;
   /** Default strategy that controls when validation errors become visible. */
   showOn?: NgAddShowOn;
   /** How many validation errors are rendered per field. */

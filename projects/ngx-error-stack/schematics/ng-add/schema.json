@@ -5,6 +5,14 @@
   "type": "object",
   "description": "Configures ngx-error-stack in the application config and generates the AI agent skill file.",
   "properties": {
+    "project": {
+      "type": "string",
+      "description": "The name of the Angular project to configure.",
+      "x-prompt": "Which project should receive ngx-error-stack?",
+      "$default": {
+        "$source": "projectName"
+      }
+    },
     "showOn": {
       "type": "string",
       "enum": [
@@ -76,6 +84,8 @@
       }
     }
   },
-  "required": [],
+  "required": [
+    "project"
+  ],
   "additionalProperties": false
 }

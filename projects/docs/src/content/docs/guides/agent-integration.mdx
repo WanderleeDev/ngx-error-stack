@@ -27,7 +27,7 @@ import { Badge, FileTree, Aside } from "@astrojs/starlight/components";
 - `visibleErrors()` for custom summaries.
 
 <Aside type="note" title="Idempotent generation">
-Running `ng add` again does not overwrite an existing configuration. If the skill file is missing, run `ng add ngx-error-stack` again or copy the template from the library repository.
+Running `ng add` again updates the existing `provideErrorStack(...)` call with the new options and regenerates the skill file. If the skill file is missing, run `ng add ngx-error-stack` again or copy the template from the library repository.
 </Aside>
 
 ## Tips for agents

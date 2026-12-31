@@ -15,20 +15,21 @@ Ejecuta el siguiente comando para instalar la librería y automatizar la configu
 ng add ngx-error-stack
 ```
 
-El schematic pregunta tres opciones (o pásalas como flags):
+El schematic pregunta el proyecto destino y tres opciones (o pásalas como flags):
 
 | Opción              | Valores                                                        | Default             | Descripción                                                   |
 | ------------------- | -------------------------------------------------------------- | ------------------- | ------------------------------------------------------------- |
+| `project`           | nombre del proyecto en `angular.json`                          | proyecto del CLI    | Aplicación a configurar.                                      |
 | `showOn`            | `touched`, `dirty`, `touched-or-submit`, `submit`, `immediate` | `touched-or-submit` | Cuándo se hacen visibles los errores.                         |
 | `errorDisplay`      | `first`, `all`                                                 | `first`             | Mostrar solo el primer error por campo o todos.               |
 | `defaultErrorClass` | `string` (clases separadas por espacios)                       | `ngx-error-message` | Clase(s) CSS aplicadas a los nodos de error auto-inyectados. |
 
 ```bash
-ng add ngx-error-stack --showOn=submit --errorDisplay=all --defaultErrorClass="text-sm text-red-600"
+ng add ngx-error-stack --project app --showOn=submit --errorDisplay=all --defaultErrorClass="text-sm text-red-600"
 ```
 
 <Aside type="tip" title="¿Qué hace ng add?">
-Añade `provideErrorStack(...)` a los `providers` de cada `app.config.ts` del workspace (idempotente: ejecutarlo de nuevo deja intacta una configuración existente) y genera `.agents/skills/ngx-error-stack/SKILL.md` para agentes de IA. Aborta con un mensaje claro en Angular menor que 21.2.
+Añade (o actualiza) `provideErrorStack(...)` en el `app.config.ts` del proyecto seleccionado — siguiendo providers delegados como `providers: appProviders` importado de otro archivo — y genera `.agents/skills/ngx-error-stack/SKILL.md` para agentes de IA. Ejecutarlo de nuevo actualiza la llamada existente con las nuevas opciones. Aborta con un mensaje claro en Angular menor que 21.2 o si el proyecto seleccionado parece una app NestJS.
 </Aside>
 
 <Aside type="note" title="Instalación manual">

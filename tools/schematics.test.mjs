@@ -12,6 +12,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const collectionPath = resolve(root, 'dist/ngx-error-stack/schematics/collection.json');
 const SKILL_PATH = '/.agents/skills/ngx-error-stack/SKILL.md';
 const APP_CONFIG_PATH = '/projects/app/src/app/app.config.ts';
+const PROVIDERS_PATH = '/projects/app/src/app/app.providers.ts';
 
 const APP_CONFIG = `import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 
@@ -21,6 +22,9 @@ export const appConfig: ApplicationConfig = {
   ],
 };
 `;
+
+const PROVIDER_CALL =
+  /provideErrorStack\(\{ showOn: 'touched-or-submit', errorDisplay: 'first', defaultErrorClass: 'ngx-error-message' \}\)/;
 
 function runNgAdd(tree, options = {}) {
   const runner = new SchematicTestRunner('ngx-error-stack', collectionPath);
@@ -51,20 +55,24 @@ function seedWorkspace() {
   return tree;
 }
 
-test('configures app.config.ts and generates SKILL.md with the selected strategy', async () => {
-  const tree = await runNgAdd(seedWorkspace(), { showOn: 'touched' });
+test('configures the selected app.config.ts and generates SKILL.md', async () => {
+  const tree = await runNgAdd(seedWorkspace(), { project: 'app', showOn: 'touched' });
 
   const config = tree.readContent(APP_CONFIG_PATH);
   assert.match(config, /import \{ provideErrorStack \} from 'ngx-error-stack';/);
   assert.match(
     config,
-    /provideErrorStack\(\{ showOn: 'touched', errorDisplay: 'first', defaultErrorClass: 'ngx-error-message' \}\),/,
+    /provideErrorStack\(\{ showOn: 'touched', errorDisplay: 'first', defaultErrorClass: 'ngx-error-message' \}\)/,
   );
   assert.match(config, /provideBrowserGlobalErrorListeners\(\),/);
 
   const skill = tree.readContent(SKILL_PATH);
   assert.match(skill, /name: ngx-error-stack/);
-  assert.match(skill, /display strategy `touched`, error display `first`, default error class `ngx-error-message`/);
+  assert.match(skill, /for project `app`/);
+  assert.match(
+    skill,
+    /display strategy `touched`, error display `first`, default error class `ngx-error-message`/,
+  );
   assert.match(skill, /Internationalization \(i18n\)/);
   assert.match(skill, /@angular\/localize/);
   assert.match(skill, /errorDisplay/);
@@ -77,15 +85,12 @@ test('configures app.config.ts and generates SKILL.md with the selected strategy
   assert.doesNotMatch(skill, /NGX_ERROR_MESSAGES_ES/);
 });
 
-test('uses touched-or-submit defaults when no options are provided', async () => {
-  const tree = await runNgAdd(seedWorkspace(), {});
+test('uses touched-or-submit defaults when only the project is provided', async () => {
+  const tree = await runNgAdd(seedWorkspace(), { project: 'app' });
 
   const config = tree.readContent(APP_CONFIG_PATH);
   assert.match(config, /import \{ provideErrorStack \} from 'ngx-error-stack';/);
-  assert.match(
-    config,
-    /provideErrorStack\(\{ showOn: 'touched-or-submit', errorDisplay: 'first', defaultErrorClass: 'ngx-error-message' \}\),/,
-  );
+  assert.match(config, PROVIDER_CALL);
   assert.doesNotMatch(config, /NGX_ERROR_MESSAGES_ES/);
 
   const skill = tree.readContent(SKILL_PATH);
@@ -96,6 +101,7 @@ test('uses touched-or-submit defaults when no options are provided', async () =>
 
 test('writes errorDisplay and defaultErrorClass options into config and SKILL.md', async () => {
   const tree = await runNgAdd(seedWorkspace(), {
+    project: 'app',
     showOn: 'submit',
     errorDisplay: 'all',
     defaultErrorClass: 'text-sm text-red-600',
@@ -104,7 +110,7 @@ test('writes errorDisplay and defaultErrorClass options into config and SKILL.md
   const config = tree.readContent(APP_CONFIG_PATH);
   assert.match(
     config,
-    /provideErrorStack\(\{ showOn: 'submit', errorDisplay: 'all', defaultErrorClass: 'text-sm text-red-600' \}\),/,
+    /provideErrorStack\(\{ showOn: 'submit', errorDisplay: 'all', defaultErrorClass: 'text-sm text-red-600' \}\)/,
   );
 
   const skill = tree.readContent(SKILL_PATH);
@@ -115,22 +121,35 @@ test('writes errorDisplay and defaultErrorClass options into config and SKILL.md
 });
 
 test('escapes single quotes in defaultErrorClass', async () => {
-  const tree = await runNgAdd(seedWorkspace(), { defaultErrorClass: "error'custom" });
+  const tree = await runNgAdd(seedWorkspace(), {
+    project: 'app',
+    defaultErrorClass: "error'custom",
+  });
 
   const config = tree.readContent(APP_CONFIG_PATH);
   assert.match(config, /defaultErrorClass: 'error\\'custom'/);
 });
 
-test('is idempotent: running it again keeps the existing app.config.ts', async () => {
-  const firstTree = await runNgAdd(seedWorkspace(), { showOn: 'submit' });
-  const firstConfig = firstTree.readContent(APP_CONFIG_PATH);
+test('updates an existing provideErrorStack() call when run again', async () => {
+  const firstTree = await runNgAdd(seedWorkspace(), { project: 'app', showOn: 'submit' });
 
-  const secondTree = await runNgAdd(firstTree, { showOn: 'immediate' });
+  const secondTree = await runNgAdd(firstTree, {
+    project: 'app',
+    showOn: 'immediate',
+    errorDisplay: 'all',
+  });
 
-  assert.equal(secondTree.readContent(APP_CONFIG_PATH), firstConfig);
-  assert.equal(secondTree.readContent(APP_CONFIG_PATH).match(/provideErrorStack\(/g)?.length, 1);
-  assert.match(secondTree.readContent(SKILL_PATH), /display strategy `immediate`/);
-  assert.match(secondTree.readContent(SKILL_PATH), /error display `first`/);
+  const config = secondTree.readContent(APP_CONFIG_PATH);
+  assert.equal(config.match(/provideErrorStack\(/g)?.length, 1);
+  assert.match(
+    config,
+    /provideErrorStack\(\{ showOn: 'immediate', errorDisplay: 'all', defaultErrorClass: 'ngx-error-message' \}\)/,
+  );
+  assert.doesNotMatch(config, /showOn: 'submit'/);
+
+  const skill = secondTree.readContent(SKILL_PATH);
+  assert.match(skill, /display strategy `immediate`/);
+  assert.match(skill, /error display `all`/);
 });
 
 test('supports an empty providers array', async () => {
@@ -149,31 +168,164 @@ test('supports an empty providers array', async () => {
     `import { ApplicationConfig } from '@angular/core';\n\nexport const appConfig: ApplicationConfig = { providers: [] };\n`,
   );
 
-  const result = await runNgAdd(tree, { showOn: 'dirty' });
+  const result = await runNgAdd(tree, { project: 'app', showOn: 'dirty' });
   const config = result.readContent(APP_CONFIG_PATH);
   assert.match(
     config,
-    /providers: \[\n\s+provideErrorStack\(\{ showOn: 'dirty', errorDisplay: 'first', defaultErrorClass: 'ngx-error-message' \}\),\n\]/,
+    /providers: \[provideErrorStack\(\{ showOn: 'dirty', errorDisplay: 'first', defaultErrorClass: 'ngx-error-message' \}\)\]/,
   );
 });
 
-test('falls back to scanning the tree for Nx-like workspaces without angular.json', async () => {
-  const tree = new HostTree();
-  tree.create('/apps/web/src/app/app.config.ts', APP_CONFIG);
+test('only configures the selected project in a multi-project workspace', async () => {
+  const tree = seedWorkspace();
+  tree.overwrite(
+    '/angular.json',
+    JSON.stringify({
+      version: 1,
+      projects: {
+        app: { projectType: 'application', root: 'projects/app', sourceRoot: 'projects/app/src' },
+        admin: {
+          projectType: 'application',
+          root: 'projects/admin',
+          sourceRoot: 'projects/admin/src',
+        },
+      },
+    }),
+  );
+  const adminConfig = '/projects/admin/src/app/app.config.ts';
+  tree.create(adminConfig, APP_CONFIG);
 
-  const result = await runNgAdd(tree, { showOn: 'touched-or-submit' });
+  const result = await runNgAdd(tree, { project: 'app' });
 
-  assert.match(result.readContent('/apps/web/src/app/app.config.ts'), /provideErrorStack\(/);
-  assert.ok(result.exists(SKILL_PATH));
+  assert.match(result.readContent(APP_CONFIG_PATH), /provideErrorStack\(/);
+  assert.equal(result.readContent(adminConfig), APP_CONFIG);
 });
 
-test('still generates SKILL.md when no app.config.ts exists', async () => {
-  const tree = new HostTree();
+test('follows delegated providers imported from another file', async () => {
+  const tree = seedWorkspace();
+  tree.overwrite(
+    APP_CONFIG_PATH,
+    `import { ApplicationConfig } from '@angular/core';
+import { appProviders } from './app.providers';
 
-  const result = await runNgAdd(tree, {});
+export const appConfig: ApplicationConfig = {
+  providers: appProviders,
+};
+`,
+  );
+  tree.create(
+    PROVIDERS_PATH,
+    `import { provideBrowserGlobalErrorListeners } from '@angular/core';
+
+export const appProviders = [
+  provideBrowserGlobalErrorListeners(),
+];
+`,
+  );
+
+  const result = await runNgAdd(tree, { project: 'app', showOn: 'dirty' });
+
+  const providers = result.readContent(PROVIDERS_PATH);
+  assert.match(providers, /import \{ provideErrorStack \} from 'ngx-error-stack';/);
+  assert.match(
+    providers,
+    /provideErrorStack\(\{ showOn: 'dirty', errorDisplay: 'first', defaultErrorClass: 'ngx-error-message' \}\)/,
+  );
+  assert.doesNotMatch(result.readContent(APP_CONFIG_PATH), /provideErrorStack/);
+});
+
+test('follows delegated providers imported through a barrel index', async () => {
+  const tree = seedWorkspace();
+  tree.overwrite(
+    APP_CONFIG_PATH,
+    `import { ApplicationConfig } from '@angular/core';
+import { appProviders } from './providers';
+
+export const appConfig: ApplicationConfig = {
+  providers: appProviders,
+};
+`,
+  );
+  tree.create(
+    '/projects/app/src/app/providers/index.ts',
+    `export const appProviders = [];\n`,
+  );
+
+  const result = await runNgAdd(tree, { project: 'app' });
+
+  assert.match(
+    result.readContent('/projects/app/src/app/providers/index.ts'),
+    /provideErrorStack\(/,
+  );
+});
+
+test('merges provideErrorStack into an existing ngx-error-stack import', async () => {
+  const tree = seedWorkspace();
+  tree.overwrite(
+    APP_CONFIG_PATH,
+    `import { ApplicationConfig } from '@angular/core';
+import { NgxErrorFormDirective } from 'ngx-error-stack';
+
+export const appConfig: ApplicationConfig = {
+  providers: [],
+};
+`,
+  );
+
+  const result = await runNgAdd(tree, { project: 'app' });
+  const config = result.readContent(APP_CONFIG_PATH);
+
+  assert.match(
+    config,
+    /import \{ NgxErrorFormDirective, provideErrorStack \} from 'ngx-error-stack';/,
+  );
+  assert.equal(config.match(/from 'ngx-error-stack'/g)?.length, 1);
+});
+
+test('rejects a workspace without angular.json', async () => {
+  const tree = new HostTree();
+  tree.create(APP_CONFIG_PATH, APP_CONFIG);
+
+  await assert.rejects(
+    () => runNgAdd(tree, { project: 'app' }),
+    /Could not find angular\.json/,
+  );
+});
+
+test('rejects a missing project option', async () => {
+  await assert.rejects(
+    () => runNgAdd(seedWorkspace(), {}),
+    /must have required property 'project'/,
+  );
+});
+
+test('rejects an unknown project name', async () => {
+  await assert.rejects(
+    () => runNgAdd(seedWorkspace(), { project: 'missing' }),
+    /Project "missing" not found in angular\.json/,
+  );
+});
+
+test('rejects a project whose main.ts looks like NestJS', async () => {
+  const tree = seedWorkspace();
+  tree.create(
+    '/projects/app/src/main.ts',
+    `import { NestFactory } from '@nestjs/core';\nNestFactory.create(AppModule);\n`,
+  );
+
+  await assert.rejects(
+    () => runNgAdd(tree, { project: 'app' }),
+    /"app" looks like a NestJS application/,
+  );
+});
+
+test('still generates SKILL.md when the project has no app.config.ts or main.ts', async () => {
+  const tree = seedWorkspace();
+  tree.delete(APP_CONFIG_PATH);
+
+  const result = await runNgAdd(tree, { project: 'app' });
 
   assert.ok(result.exists(SKILL_PATH));
-  assert.deepEqual(result.files, [SKILL_PATH]);
 });
 
 test('rejects Angular versions older than 21.2', async () => {
@@ -182,7 +334,7 @@ test('rejects Angular versions older than 21.2', async () => {
     tree.create('/package.json', JSON.stringify({ dependencies: { '@angular/core': version } }));
 
     await assert.rejects(
-      () => runNgAdd(tree, {}),
+      () => runNgAdd(tree, { project: 'app' }),
       /ngx-error-stack requires Angular 21\.2 or newer/,
       `expected @angular/core ${version} to be rejected`,
     );
@@ -197,7 +349,7 @@ test('configures Angular 21.2 and 22 workspaces with the Signal Forms entry poin
       JSON.stringify({ dependencies: { '@angular/core': version, '@angular/forms': version } }),
     );
 
-    const result = await runNgAdd(tree, { showOn: 'submit' });
+    const result = await runNgAdd(tree, { project: 'app', showOn: 'submit' });
     const config = result.readContent(APP_CONFIG_PATH);
     assert.match(
       config,

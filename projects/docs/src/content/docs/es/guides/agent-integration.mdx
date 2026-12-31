@@ -27,7 +27,7 @@ import { Badge, FileTree, Aside } from "@astrojs/starlight/components";
 - `visibleErrors()` para resúmenes propios.
 
 <Aside type="note" title="Generación idempotente">
-Ejecutar `ng add` de nuevo no sobrescribe una configuración existente. Si falta el archivo de la skill, vuelve a ejecutar `ng add ngx-error-stack` o copia la plantilla desde el repositorio de la librería.
+Ejecutar `ng add` de nuevo actualiza la llamada `provideErrorStack(...)` existente con las nuevas opciones y regenera el archivo de la skill. Si falta el archivo de la skill, vuelve a ejecutar `ng add ngx-error-stack` o copia la plantilla desde el repositorio de la librería.
 </Aside>
 
 ## Consejos para agentes

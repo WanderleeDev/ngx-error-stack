@@ -15,20 +15,21 @@ Run the following command to install the library and automate the initial config
 ng add ngx-error-stack
 ```
 
-The schematic asks three questions (or pass them as flags):
+The schematic asks for the target project and three options (or pass them as flags):
 
 | Option              | Values                                                         | Default             | Description                                                    |
 | ------------------- | -------------------------------------------------------------- | ------------------- | -------------------------------------------------------------- |
+| `project`           | project name from `angular.json`                               | Angular CLI project | Application to configure.                                      |
 | `showOn`            | `touched`, `dirty`, `touched-or-submit`, `submit`, `immediate` | `touched-or-submit` | When validation errors become visible.                         |
 | `errorDisplay`      | `first`, `all`                                                 | `first`             | Show only the first error per field or every error.            |
 | `defaultErrorClass` | `string` (space-separated classes)                             | `ngx-error-message` | CSS class(es) applied to the auto-injected error nodes.        |
 
 ```bash
-ng add ngx-error-stack --showOn=submit --errorDisplay=all --defaultErrorClass="text-sm text-red-600"
+ng add ngx-error-stack --project app --showOn=submit --errorDisplay=all --defaultErrorClass="text-sm text-red-600"
 ```
 
 <Aside type="tip" title="What does ng add do?">
-It adds `provideErrorStack(...)` to the `providers` of every `app.config.ts` in the workspace (idempotent: running it again leaves an existing configuration untouched) and generates `.agents/skills/ngx-error-stack/SKILL.md` for AI coding agents. It aborts with a clear message on Angular versions below 21.2.
+It adds (or updates) `provideErrorStack(...)` in the selected project's `app.config.ts` — following delegated providers such as `providers: appProviders` imported from another file — and generates `.agents/skills/ngx-error-stack/SKILL.md` for AI coding agents. Running it again updates the existing call with the new options. It aborts with a clear message on Angular versions below 21.2 or if the selected project looks like a NestJS app.
 </Aside>
 
 <Aside type="note" title="Manual installation">
