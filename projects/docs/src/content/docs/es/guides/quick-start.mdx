@@ -15,14 +15,16 @@ Ejecuta el siguiente comando para instalar la librería y automatizar la configu
 ng add ngx-error-stack
 ```
 
-El schematic pregunta una opción (o pásala como flag):
+El schematic pregunta tres opciones (o pásalas como flags):
 
-| Opción   | Valores                                                        | Default             | Descripción                                  |
-| -------- | -------------------------------------------------------------- | ------------------- | -------------------------------------------- |
-| `showOn` | `touched`, `dirty`, `touched-or-submit`, `submit`, `immediate` | `touched-or-submit` | Cuándo se hacen visibles los errores.        |
+| Opción              | Valores                                                        | Default             | Descripción                                                   |
+| ------------------- | -------------------------------------------------------------- | ------------------- | ------------------------------------------------------------- |
+| `showOn`            | `touched`, `dirty`, `touched-or-submit`, `submit`, `immediate` | `touched-or-submit` | Cuándo se hacen visibles los errores.                         |
+| `errorDisplay`      | `first`, `all`                                                 | `first`             | Mostrar solo el primer error por campo o todos.               |
+| `defaultErrorClass` | `string` (clases separadas por espacios)                       | `ngx-error-message` | Clase(s) CSS aplicadas a los nodos de error auto-inyectados. |
 
 ```bash
-ng add ngx-error-stack --showOn=submit
+ng add ngx-error-stack --showOn=submit --errorDisplay=all --defaultErrorClass="text-sm text-red-600"
 ```
 
 <Aside type="tip" title="¿Qué hace ng add?">

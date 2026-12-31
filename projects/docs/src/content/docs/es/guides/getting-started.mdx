@@ -37,7 +37,7 @@ El entry point principal re-exporta `ngx-error-stack/core`, así que normalmente
 
 ## ¿Qué hace `ng add`?
 
-1. **Configura `app.config.ts`**: añade `provideErrorStack({ showOn })` a los `providers` de cada `app.config.ts` del workspace. Ejecutarlo de nuevo es idempotente: una configuración existente queda intacta.
+1. **Configura `app.config.ts`**: añade `provideErrorStack({ showOn, errorDisplay, defaultErrorClass })` a los `providers` de cada `app.config.ts` del workspace. Ejecutarlo de nuevo es idempotente: una configuración existente queda intacta.
 2. **Genera la Skill para agentes de IA**: crea `.agents/skills/ngx-error-stack/SKILL.md` para que los agentes sigan las convenciones de la librería (ARIA, i18n, multi-error, componentes custom).
 3. **Valida la versión de Angular**: aborta con un mensaje claro si Angular es menor que 21.2.
 

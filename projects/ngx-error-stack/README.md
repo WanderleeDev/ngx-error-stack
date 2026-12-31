@@ -61,10 +61,18 @@ Wiring validation messages by hand looks simple until accessibility, multiple er
 ng add ngx-error-stack
 ```
 
-The schematic adds `provideErrorStack(...)` to your `app.config.ts` (idempotent) and generates `.agents/skills/ngx-error-stack/SKILL.md` for AI agents. Requires Angular 21.2+.
+The schematic asks three questions (or pass them as flags):
+
+| Option              | Values                                                         | Default             | Description                                             |
+| ------------------- | -------------------------------------------------------------- | ------------------- | ------------------------------------------------------- |
+| `showOn`            | `touched`, `dirty`, `touched-or-submit`, `submit`, `immediate` | `touched-or-submit` | When validation errors become visible.                  |
+| `errorDisplay`      | `first`, `all`                                                 | `first`             | Show only the first error per field or every error.     |
+| `defaultErrorClass` | `string` (space-separated classes)                             | `ngx-error-message` | CSS class(es) applied to the auto-injected error nodes. |
+
+It adds `provideErrorStack(...)` to your `app.config.ts` (idempotent) and generates `.agents/skills/ngx-error-stack/SKILL.md` for AI agents. Requires Angular 21.2+.
 
 ```bash
-ng add ngx-error-stack --showOn=submit
+ng add ngx-error-stack --showOn=submit --errorDisplay=all --defaultErrorClass="text-sm text-red-600"
 ```
 
 ### Nx monorepo

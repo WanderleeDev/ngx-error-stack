@@ -56,12 +56,15 @@ test('configures app.config.ts and generates SKILL.md with the selected strategy
 
   const config = tree.readContent(APP_CONFIG_PATH);
   assert.match(config, /import \{ provideErrorStack \} from 'ngx-error-stack';/);
-  assert.match(config, /provideErrorStack\(\{ showOn: 'touched' \}\),/);
+  assert.match(
+    config,
+    /provideErrorStack\(\{ showOn: 'touched', errorDisplay: 'first', defaultErrorClass: 'ngx-error-message' \}\),/,
+  );
   assert.match(config, /provideBrowserGlobalErrorListeners\(\),/);
 
   const skill = tree.readContent(SKILL_PATH);
   assert.match(skill, /name: ngx-error-stack/);
-  assert.match(skill, /display strategy `touched`/);
+  assert.match(skill, /display strategy `touched`, error display `first`, default error class `ngx-error-message`/);
   assert.match(skill, /Internationalization \(i18n\)/);
   assert.match(skill, /@angular\/localize/);
   assert.match(skill, /errorDisplay/);
@@ -79,11 +82,43 @@ test('uses touched-or-submit defaults when no options are provided', async () =>
 
   const config = tree.readContent(APP_CONFIG_PATH);
   assert.match(config, /import \{ provideErrorStack \} from 'ngx-error-stack';/);
-  assert.match(config, /provideErrorStack\(\{ showOn: 'touched-or-submit' \}\),/);
+  assert.match(
+    config,
+    /provideErrorStack\(\{ showOn: 'touched-or-submit', errorDisplay: 'first', defaultErrorClass: 'ngx-error-message' \}\),/,
+  );
   assert.doesNotMatch(config, /NGX_ERROR_MESSAGES_ES/);
 
   const skill = tree.readContent(SKILL_PATH);
   assert.match(skill, /display strategy `touched-or-submit`/);
+  assert.match(skill, /error display `first`/);
+  assert.match(skill, /default error class `ngx-error-message`/);
+});
+
+test('writes errorDisplay and defaultErrorClass options into config and SKILL.md', async () => {
+  const tree = await runNgAdd(seedWorkspace(), {
+    showOn: 'submit',
+    errorDisplay: 'all',
+    defaultErrorClass: 'text-sm text-red-600',
+  });
+
+  const config = tree.readContent(APP_CONFIG_PATH);
+  assert.match(
+    config,
+    /provideErrorStack\(\{ showOn: 'submit', errorDisplay: 'all', defaultErrorClass: 'text-sm text-red-600' \}\),/,
+  );
+
+  const skill = tree.readContent(SKILL_PATH);
+  assert.match(
+    skill,
+    /display strategy `submit`, error display `all`, default error class `text-sm text-red-600`/,
+  );
+});
+
+test('escapes single quotes in defaultErrorClass', async () => {
+  const tree = await runNgAdd(seedWorkspace(), { defaultErrorClass: "error'custom" });
+
+  const config = tree.readContent(APP_CONFIG_PATH);
+  assert.match(config, /defaultErrorClass: 'error\\'custom'/);
 });
 
 test('is idempotent: running it again keeps the existing app.config.ts', async () => {
@@ -95,6 +130,7 @@ test('is idempotent: running it again keeps the existing app.config.ts', async (
   assert.equal(secondTree.readContent(APP_CONFIG_PATH), firstConfig);
   assert.equal(secondTree.readContent(APP_CONFIG_PATH).match(/provideErrorStack\(/g)?.length, 1);
   assert.match(secondTree.readContent(SKILL_PATH), /display strategy `immediate`/);
+  assert.match(secondTree.readContent(SKILL_PATH), /error display `first`/);
 });
 
 test('supports an empty providers array', async () => {
@@ -115,7 +151,10 @@ test('supports an empty providers array', async () => {
 
   const result = await runNgAdd(tree, { showOn: 'dirty' });
   const config = result.readContent(APP_CONFIG_PATH);
-  assert.match(config, /providers: \[\n\s+provideErrorStack\(\{ showOn: 'dirty' \}\),\n\]/);
+  assert.match(
+    config,
+    /providers: \[\n\s+provideErrorStack\(\{ showOn: 'dirty', errorDisplay: 'first', defaultErrorClass: 'ngx-error-message' \}\),\n\]/,
+  );
 });
 
 test('falls back to scanning the tree for Nx-like workspaces without angular.json', async () => {

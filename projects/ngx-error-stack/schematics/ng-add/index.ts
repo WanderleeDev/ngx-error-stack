@@ -11,10 +11,12 @@ import {
   move,
   url,
 } from '@angular-devkit/schematics';
-import { NgAddShowOn, Schema } from './schema';
+import { NgAddErrorDisplay, NgAddShowOn, Schema } from './schema';
 
 interface ResolvedOptions {
   showOn: NgAddShowOn;
+  errorDisplay: NgAddErrorDisplay;
+  defaultErrorClass: string;
 }
 
 const IGNORED_DIRS = new Set([
@@ -45,6 +47,8 @@ export function ngAdd(options: Schema): Rule {
 
     const resolved: ResolvedOptions = {
       showOn: options.showOn ?? 'touched-or-submit',
+      errorDisplay: options.errorDisplay ?? 'first',
+      defaultErrorClass: options.defaultErrorClass ?? 'ngx-error-message',
     };
 
     const configPaths = findAppConfigFiles(tree);
@@ -83,7 +87,7 @@ export function ngAdd(options: Schema): Rule {
 
     if (configuredCount > 0) {
       context.logger.info(
-        `✔ ngx-error-stack configured (showOn: '${resolved.showOn}').`,
+        `✔ ngx-error-stack configured (showOn: '${resolved.showOn}', errorDisplay: '${resolved.errorDisplay}', defaultErrorClass: '${resolved.defaultErrorClass}').`,
       );
     }
 
@@ -92,6 +96,8 @@ export function ngAdd(options: Schema): Rule {
         apply(url('./files'), [
           applyTemplates({
             showOn: resolved.showOn,
+            errorDisplay: resolved.errorDisplay,
+            defaultErrorClass: resolved.defaultErrorClass,
           }),
           move('.'),
         ]),
@@ -187,7 +193,7 @@ function addProvideErrorStack(source: string, options: ResolvedOptions): string 
   const withProvider = insertProvider(
     source,
     providersMatch,
-    `provideErrorStack({ showOn: '${options.showOn}' })`,
+    `provideErrorStack({ showOn: '${options.showOn}', errorDisplay: '${options.errorDisplay}', defaultErrorClass: '${escapeSingleQuotes(options.defaultErrorClass)}' })`,
   );
   return insertImport(withProvider, importLine);
 }
@@ -225,4 +231,8 @@ function insertImport(source: string, importLine: string): string {
   }
 
   return `${source.slice(0, lastImportEnd)}\n${importLine}${source.slice(lastImportEnd)}`;
+}
+
+function escapeSingleQuotes(value: string): string {
+  return value.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 }

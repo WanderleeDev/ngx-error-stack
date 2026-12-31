@@ -7,7 +7,13 @@
   "properties": {
     "showOn": {
       "type": "string",
-      "enum": ["touched", "dirty", "touched-or-submit", "submit", "immediate"],
+      "enum": [
+        "touched",
+        "dirty",
+        "touched-or-submit",
+        "submit",
+        "immediate"
+      ],
       "default": "touched-or-submit",
       "description": "Default strategy that controls when validation errors become visible.",
       "x-prompt": {
@@ -18,11 +24,55 @@
             "value": "touched-or-submit",
             "label": "After touching the field or submitting the form (recommended)"
           },
-          { "value": "touched", "label": "After touching the field" },
-          { "value": "dirty", "label": "After changing the field" },
-          { "value": "submit", "label": "Only after submitting the form" },
-          { "value": "immediate", "label": "Immediately" }
+          {
+            "value": "touched",
+            "label": "After touching the field"
+          },
+          {
+            "value": "dirty",
+            "label": "After changing the field"
+          },
+          {
+            "value": "submit",
+            "label": "Only after submitting the form"
+          },
+          {
+            "value": "immediate",
+            "label": "Immediately"
+          }
         ]
+      }
+    },
+    "errorDisplay": {
+      "type": "string",
+      "enum": [
+        "first",
+        "all"
+      ],
+      "default": "first",
+      "description": "How many validation errors are rendered per field.",
+      "x-prompt": {
+        "type": "list",
+        "message": "How many validation errors should be shown per field?",
+        "items": [
+          {
+            "value": "first",
+            "label": "Only the first error per field (recommended)"
+          },
+          {
+            "value": "all",
+            "label": "All errors per field (single container live region)"
+          }
+        ]
+      }
+    },
+    "defaultErrorClass": {
+      "type": "string",
+      "default": "ngx-error-message",
+      "description": "CSS class(es) applied to auto-injected error nodes (space-separated).",
+      "x-prompt": {
+        "type": "input",
+        "message": "CSS class(es) for auto-injected error nodes (space-separated, e.g. text-sm text-red-600):"
       }
     }
   },
