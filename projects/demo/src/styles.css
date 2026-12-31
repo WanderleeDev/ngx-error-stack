@@ -753,18 +753,85 @@ demo-batch-error {
   display: block;
 }
 
-.error-list {
+.batch-errors {
+  margin-top: 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  border-left: 4px solid var(--danger);
+  background: rgba(251, 113, 133, 0.09);
+  display: grid;
+  gap: 7px;
+}
+
+.batch-errors-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--danger);
+}
+
+.batch-errors-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--danger);
+  color: var(--btn-primary-text);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.batch-errors-tag {
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  background: rgba(251, 113, 133, 0.14);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--danger);
+}
+
+.batch-errors-count {
+  margin-left: auto;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: var(--btn-primary-text);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.batch-errors-list {
   display: grid;
   gap: 4px;
-  margin: 4px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.error-item {
+.batch-errors-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
   color: var(--danger);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 500;
+  line-height: 1.45;
+}
+
+.batch-errors-item::before {
+  content: '×';
+  flex: none;
+  font-family: var(--font-mono);
+  font-weight: 800;
   line-height: 1.45;
 }
 

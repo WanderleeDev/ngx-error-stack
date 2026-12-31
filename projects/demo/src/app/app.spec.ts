@@ -192,7 +192,7 @@ describe('Demo app', () => {
     await settle(fixture);
 
     const lists = Array.from(
-      root.querySelectorAll('demo-zod-form demo-batch-error ul[role="alert"]'),
+      root.querySelectorAll('demo-zod-form demo-batch-error [role="alert"]'),
     ) as HTMLElement[];
     expect(lists).toHaveLength(5);
 
@@ -200,7 +200,8 @@ describe('Demo app', () => {
     const passwordList = root.querySelector(
       `#${password.getAttribute('aria-describedby')}`,
     ) as HTMLElement;
-    expect(passwordList.tagName).toBe('UL');
+    expect(passwordList.tagName).toBe('DIV');
+    expect(passwordList.classList.contains('batch-errors')).toBe(true);
     expect(passwordList.getAttribute('role')).toBe('alert');
 
     const items = Array.from(passwordList.querySelectorAll('li'));

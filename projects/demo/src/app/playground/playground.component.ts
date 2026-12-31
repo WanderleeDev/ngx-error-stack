@@ -153,7 +153,8 @@ const DEMO_CUSTOM_MESSAGES: ErrorMessages = {
         aplica con <code>errorDisplay: 'all'</code> (container = un <code>role="alert"</code> con un
         hijo por error; per-error = un nodo por mensaje). <code>custom batch</code> usa un
         <code>errorComponent</code> que implementa <code>NgxErrorComponentBatchContract</code> y
-        recibe todos los mensajes en una sola instancia. Los radios viven en un
+        recibe todos los mensajes en una sola instancia (se ve como una tarjeta con contador, no
+        como los spans por defecto). Los radios viven en un
         <code>&lt;fieldset&gt;</code>: el error y el ARIA van al grupo, no a cada input. Solo se
         configuran los mensajes custom (<code>noDigit</code>, <code>acceptTerms</code>): el resto se
         fusiona automáticamente con el catálogo default.
