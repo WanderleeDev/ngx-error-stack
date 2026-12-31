@@ -11,7 +11,7 @@ The library is headless, but it owns the ARIA wiring on your controls. Here is e
 
 - Error nodes have `role="alert"` (an assertive live region).
 - With `errorDisplay: 'all'`, the messages are wrapped in a single `role="alert"` container (announced as one block, `aria-describedby` points to one id). With `'first'`, the single visible error is its own `role="alert"` node.
-- With a custom `errorComponent`, **you** must render `[id]="errorId()"` and `role="alert"` on the element containing the message (or on the batch container). Without `role="alert"` the message is still associated via `aria-describedby`, but it is not announced when it appears.
+- With a custom `errorComponent`, **you** must render `[id]="errorId()"` and `role="alert"` on the container element. Without `role="alert"` the messages are still associated via `aria-describedby`, but they are not announced when they appear.
 
 ## Control attributes
 
@@ -57,11 +57,10 @@ When native `<input type="radio">` or `<input type="checkbox">` controls carryin
 
 ## Checklist for custom components
 
-- [ ] `[id]="errorId()"` on the element that contains the message (or on the batch container).
-- [ ] `role="alert"` on that same element.
-- [ ] Each message element gets `[id]="errorIds()[$index]"` in batch mode.
+- [ ] `[id]="errorId()"` and `role="alert"` on the container element.
+- [ ] Each message element gets `[id]="errorIds()[$index]"`.
 - [ ] Decorative icons/badges use `aria-hidden="true"`.
-- [ ] No hard-coded `role="alert"` on every sibling when you use the per-error contract with `errorDisplay: 'all'` — prefer the batch contract so screen readers announce one block.
+- [ ] No hard-coded `role="alert"` on every sibling inside the container — one alert per container is enough for screen readers to announce the block.
 
 <Aside type="note" title="Need warnings?">
 `ngx-error-stack` only models validation errors. Warnings with `role="status"` are not part of v1.0.0.

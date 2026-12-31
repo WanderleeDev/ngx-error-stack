@@ -25,7 +25,7 @@ Wiring validation messages by hand looks simple until accessibility, multiple er
 | **ARIA wiring** | Manually toggle `aria-invalid` and `aria-describedby` per field | Automatic, preserving your existing tokens and bindings |
 | **Live regions** | Hand-rolled `role="alert"` nodes with inconsistent ids | Deterministic ids, container or per-error announcements |
 | **Multiple errors per field** | Custom list rendering and ordering logic | `errorDisplay: 'all'` preserving Signal Forms error order |
-| **Custom error markup** | Rewrite timing, resolution, and cleanup logic | `NgxErrorComponentContract` / batch contract keep all behaviour |
+| **Custom error markup** | Rewrite timing, resolution, and cleanup logic | `NgxErrorComponentContract` keeps all behaviour |
 | **Submit UX** | Manual submitted state, first-invalid focus, scroll | `ngxErrorForm` handles submit tracking, focus, and announcements |
 | **Radios & checkboxes** | Group ARIA is easy to get wrong | Group ownership via `fieldset` / `radiogroup` / `group` |
 | **Error summary** | Duplicate error state to render a list | `ngxErrorForm.visibleErrors()` exposes every visible error |
@@ -45,7 +45,7 @@ Wiring validation messages by hand looks simple until accessibility, multiple er
 - **♿ Accessible by Default:** `role="alert"` live regions, `aria-invalid`, `aria-describedby`, `aria-required`, focus on the first invalid control, and submit announcements.
 - **🧾 Multi-Error Support:** Show the first error per field or all of them with `errorDisplay: 'all'`, preserving validator or Standard Schema issue order.
 - **📣 Smart Live Regions:** Automatic `role="alert"` container when showing all errors (`errorDisplay: 'all'`), single alert node with `'first'`.
-- **🎨 Custom Error Components:** Per-error or batch (one instance receiving all messages) with the same timing, resolution, and ARIA behaviour.
+- **🎨 Custom Error Components:** One container component receiving all visible messages of a field (single message with `'first'`, every message with `'all'`) with the same timing, resolution, and ARIA behaviour.
 - **📋 Bring Your Own Summary:** `visibleErrors()` exposes every visible error (`errorId`, `controlId`, `kind`, `message`, `label`, `focus()`).
 - **🌍 i18n Friendly:** Works with `@angular/localize`, Transloco, ngx-translate, or any reactive translator through message formatters.
 - **🔌 Standard Schema Ready:** Structural support for Zod, Valibot, and any `validateStandardSchema()` validator.
@@ -227,42 +227,13 @@ Each `ErrorSummaryItem` exposes `errorId`, `controlId`, `kind`, `message`, `labe
 
 Replace the built-in `<span role="alert">` with your own component without losing any library behaviour (`showOn`, message resolution, ARIA on the control, focus management, and cleanup).
 
-**1. Implement `NgxErrorComponentContract` (one instance per error):**
+**1. Implement `NgxErrorComponentContract` (one container instance per field):**
+
+The component receives every visible message of the field — a single message with `errorDisplay: 'first'`, all of them with `'all'`:
 
 ```typescript
 import { Component, input } from '@angular/core';
 import { NgxErrorComponentContract } from 'ngx-error-stack';
-
-@Component({
-  selector: 'app-bubble-error',
-  template: `<p class="bubble" [id]="errorId()" role="alert">{{ message() }}</p>`,
-})
-export class BubbleErrorComponent implements NgxErrorComponentContract {
-  readonly message = input.required<string>();
-  readonly errorId = input.required<string>();
-}
-```
-
-**2. Register it in `provideErrorStack()`:**
-
-```typescript
-provideErrorStack({
-  showOn: 'touched-or-submit',
-  errorComponent: BubbleErrorComponent,
-});
-```
-
-**3. Keep using `[ngxErrorControl]` as usual.**
-
-> **Accessibility is your responsibility in custom components:** your template must render `[id]="errorId()"` and `role="alert"` so `aria-describedby` resolves and assistive technologies announce the error. Both contracts document this requirement in their JSDoc.
-
-### Batch mode: one component for all errors
-
-Implement `NgxErrorComponentBatchContract` instead — declare a `messages` input and the library switches to batch mode automatically (the custom-component counterpart of the built-in container used with `errorDisplay: 'all'`):
-
-```typescript
-import { Component, input } from '@angular/core';
-import { NgxErrorComponentBatchContract } from 'ngx-error-stack';
 
 @Component({
   selector: 'app-error-list',
@@ -274,14 +245,27 @@ import { NgxErrorComponentBatchContract } from 'ngx-error-stack';
     </ul>
   `,
 })
-export class ErrorListComponent implements NgxErrorComponentBatchContract {
+export class ErrorListComponent implements NgxErrorComponentContract {
   readonly errorId = input.required<string>();
   readonly errorIds = input.required<readonly string[]>();
   readonly messages = input.required<readonly string[]>();
 }
 ```
 
-One instance is rendered no matter how many errors are visible; `errorId()` is the container id, and `errorIds()` holds one unique id per message (`ngx-error-7-1`, `ngx-error-7-2`, ...). The mode is detected from the component (a `messages` input means batch); no configuration is needed.
+**2. Register it in `provideErrorStack()`:**
+
+```typescript
+provideErrorStack({
+  showOn: 'touched-or-submit',
+  errorComponent: ErrorListComponent,
+});
+```
+
+**3. Keep using `[ngxErrorControl]` as usual.**
+
+One instance is rendered per field no matter how many errors are visible: the instance is created when the first error becomes visible and destroyed when there are none, so `messages()` is never empty. `errorId()` is the container id (what `aria-describedby` points to), and `errorIds()` holds one unique id per message (`ngx-error-7-1`, `ngx-error-7-2`, ...), matching `visibleErrors()`.
+
+> **Accessibility is your responsibility in custom components:** your template must render `[id]="errorId()"` and `role="alert"` on the container so `aria-describedby` resolves and assistive technologies announce the error. The contract documents this requirement in its JSDoc. If the component does not declare the required inputs (`messages` + `errorIds` + `errorId`), the library warns and falls back to the default `<span role="alert">` nodes.
 
 ---
 
@@ -349,7 +333,7 @@ Message resolution order: Standard Schema formatter → explicit schema `message
 - **[Configuration](https://ngx-error-stack-docs.wanderlee.site/guides/configuration/)** — all options and display strategies.
 - **[Messages & i18n](https://ngx-error-stack-docs.wanderlee.site/guides/messages-i18n/)** — catalogs, formatters, `@angular/localize`, Transloco.
 - **[Multi-error & Live Regions](https://ngx-error-stack-docs.wanderlee.site/guides/multi-error/)** — `errorDisplay` and how errors are announced.
-- **[Custom Error Component](https://ngx-error-stack-docs.wanderlee.site/guides/custom-error-component/)** — per-error and batch contracts.
+- **[Custom Error Component](https://ngx-error-stack-docs.wanderlee.site/guides/custom-error-component/)** — the container contract.
 - **[Accessibility](https://ngx-error-stack-docs.wanderlee.site/guides/accessibility/)** — ARIA wiring, groups, announcements.
 - **[Zod & Standard Schema](https://ngx-error-stack-docs.wanderlee.site/guides/standard-schema/)** — structural schema support.
 - **[Error Summary](https://ngx-error-stack-docs.wanderlee.site/guides/error-summary/)** — consuming `visibleErrors()`.

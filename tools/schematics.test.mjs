@@ -80,19 +80,23 @@ test('configures the selected app.config.ts and generates SKILL.md', async () =>
   );
   assert.match(skill, /errorDisplay/);
   assert.match(skill, /visibleErrors\(\)/);
-  assert.match(skill, /NgxErrorComponentBatchContract/);
+  assert.match(skill, /NgxErrorComponentContract/);
   assert.match(skill, /references\/api-reference\.md/);
   assert.match(skill, /assets\/error-summary\.ts/);
   assert.doesNotMatch(skill, /errorLiveRegion/);
   assert.doesNotMatch(skill, /base language/);
   assert.doesNotMatch(skill, /NGX_ERROR_MESSAGES_ES/);
+  assert.doesNotMatch(skill, /NgxErrorComponentBatchContract/);
 
   const api = tree.readContent(SKILL_API_PATH);
   assert.match(api, /provideErrorStack\(config\?\)/);
   assert.match(api, /focusFirstInvalidOnSubmit/);
   assert.match(api, /ErrorSummaryItem/);
-  assert.match(api, /NgxErrorComponentBatchContract/);
+  assert.match(api, /NgxErrorComponentContract/);
+  assert.match(api, /messages/);
+  assert.match(api, /errorIds/);
   assert.match(api, /container live region|errorDisplay: 'all'/);
+  assert.doesNotMatch(api, /NgxErrorComponentBatchContract/);
 
   const a11y = tree.readContent(SKILL_A11Y_PATH);
   assert.match(a11y, /role="alert"/);

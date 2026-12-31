@@ -19,9 +19,8 @@ import { Badge } from '@astrojs/starlight/components';
 | `NgxErrorFormDirective` (`ngxErrorForm`) | directive | Submit tracking, auto-focus, submit announcement, `visibleErrors()`. |
 | `NgxErrorControlDirective` (`ngxErrorControl`) | directive | Error node injection + ARIA wiring. |
 | `NGX_DEFAULT_ERROR_MESSAGES` | const | Default message catalog. |
-| `NgxErrorComponentContract` | interface | Per-error custom component contract. |
-| `NgxErrorComponentBatchContract` | interface | Batch custom component contract. |
-| `NgxErrorComponentType` | type | `Type<NgxErrorComponentContract> \| Type<NgxErrorComponentBatchContract>`. |
+| `NgxErrorComponentContract` | interface | Container custom component contract. |
+| `NgxErrorComponentType` | type | `Type<NgxErrorComponentContract>`. |
 | `NgxErrorDomController`, `nextNgxErrorId` | class / function | Framework-agnostic DOM/ARIA controller and id generator. |
 | `resolveControlLabel`, `findFocusableElement`, `isFocusedWithin`, `NGX_FOCUSABLE_SELECTOR` | utils | Label resolution and focus helpers. |
 | `isGroupControl`, `resolveGroupOwner`, `isPassiveGroupControl` | utils | Radio/checkbox group ownership helpers. |
@@ -82,30 +81,19 @@ interface ErrorSummaryItem {
 }
 ```
 
-## Custom component contracts
+## Custom component contract
 
-### `NgxErrorComponentContract` (per-error)
+### `NgxErrorComponentContract` (container)
 
 ```ts
 interface NgxErrorComponentContract {
-  readonly message: InputSignal<string>;
-  readonly errorId: InputSignal<string>;
-}
-```
-
-The component **must** bind `[id]="errorId()"` and `role="alert"` on the element containing the message.
-
-### `NgxErrorComponentBatchContract` (batch)
-
-```ts
-interface NgxErrorComponentBatchContract {
   readonly errorId: InputSignal<string>; // container id → aria-describedby
   readonly errorIds: InputSignal<readonly string[]>; // ngx-error-7-1, ngx-error-7-2, ...
-  readonly messages: InputSignal<readonly string[]>; // all visible messages
+  readonly messages: InputSignal<readonly string[]>; // visible messages (1 with 'first', all with 'all')
 }
 ```
 
-The component **must** bind `[id]="errorId()"` and `role="alert"` on the container and **should** bind `[id]="errorIds()[$index]"` on each message element. Declaring a `messages` input switches the library to batch mode automatically.
+One container instance per field receives every visible message: a single message with `errorDisplay: 'first'`, all of them with `'all'`. The component **must** bind `[id]="errorId()"` and `role="alert"` on the container and **should** bind `[id]="errorIds()[$index]"` on each message element. The instance is created when the first error becomes visible and destroyed when there are none, so `messages()` is never empty.
 
 ## Types
 
@@ -115,9 +103,7 @@ type ErrorDisplayMode = 'first' | 'all';
 type ErrorMessageFn<T = Record<string, any>> = (params: T) => string;
 type ErrorMessages = Record<string, ErrorMessageFn>;
 type FieldLike = FieldStateLike | (() => FieldStateLike);
-type NgxErrorComponentType =
-  | Type<NgxErrorComponentContract>
-  | Type<NgxErrorComponentBatchContract>;
+type NgxErrorComponentType = Type<NgxErrorComponentContract>;
 
 interface SignalValidationError {
   readonly kind: string;

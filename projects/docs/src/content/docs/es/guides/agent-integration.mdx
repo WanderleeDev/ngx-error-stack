@@ -30,7 +30,7 @@ La skill es por niveles: `SKILL.md` contiene las reglas de interacción y patron
 - El patrón zero-HTML `ngxErrorControl` y cuándo enlazar el campo explícitamente.
 - Reglas de accesibilidad: nunca escribir ARIA a mano en el control; `role="alert"` + `[id]="errorId()"` son obligatorios en componentes custom.
 - Guía multi-error: `errorDisplay: 'all'` usa un live region contenedor por defecto.
-- Modo batch para componentes custom (`NgxErrorComponentBatchContract`).
+- Los componentes custom de error implementan el único `NgxErrorComponentContract` (un contenedor que recibe todos los mensajes visibles).
 - Estrategias de i18n (`$localize` y traductores en runtime).
 - `visibleErrors()` para resúmenes propios (con una implementación de referencia en `assets/error-summary.ts`).
 
@@ -57,4 +57,4 @@ Cuando le pidas a un agente añadir errores de validación a un formulario, menc
 - La versión de Angular (21.2+ o 22) y que el proyecto usa Signal Forms (`@angular/forms/signals`).
 - Si los errores deben mostrarse al enviar, al tocar o inmediatamente.
 - Si se deben renderizar todos los errores por campo (`errorDisplay: 'all'`).
-- Si se requiere una UI de error custom, qué contrato debe implementar (por-error o batch).
+- Si se requiere una UI de error custom, el componente implementa `NgxErrorComponentContract` (inputs `messages` + `errorIds` + `errorId`).

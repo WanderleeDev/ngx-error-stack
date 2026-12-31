@@ -11,7 +11,7 @@ La librería es headless, pero es dueña del cableado ARIA de tus controles. Est
 
 - Los nodos de error tienen `role="alert"` (live region asertiva).
 - Con `errorDisplay: 'all'`, los mensajes se envuelven en un único contenedor `role="alert"` (anunciado como un bloque, `aria-describedby` apunta a un solo id). Con `'first'`, el único error visible es su propio nodo `role="alert"`.
-- Con un `errorComponent` custom, **tú** debes renderizar `[id]="errorId()"` y `role="alert"` en el elemento que contiene el mensaje (o en el contenedor batch). Sin `role="alert"` el mensaje sigue asociado por `aria-describedby`, pero no se anuncia al aparecer.
+- Con un `errorComponent` custom, **tú** debes renderizar `[id]="errorId()"` y `role="alert"` en el elemento contenedor. Sin `role="alert"` los mensajes siguen asociados por `aria-describedby`, pero no se anuncian al aparecer.
 
 ## Atributos del control
 
@@ -57,11 +57,10 @@ Cuando inputs nativos `<input type="radio">` o `<input type="checkbox">` con `ng
 
 ## Checklist para componentes custom
 
-- [ ] `[id]="errorId()"` en el elemento que contiene el mensaje (o en el contenedor batch).
-- [ ] `role="alert"` en ese mismo elemento.
-- [ ] Cada elemento de mensaje recibe `[id]="errorIds()[$index]"` en modo batch.
+- [ ] `[id]="errorId()"` y `role="alert"` en el elemento contenedor.
+- [ ] Cada elemento de mensaje recibe `[id]="errorIds()[$index]"`.
 - [ ] Iconos/badges decorativos usan `aria-hidden="true"`.
-- [ ] No pongas `role="alert"` en cada hermano con el contrato por-error y `errorDisplay: 'all'` — prefiere el contrato batch para que el lector anuncie un solo bloque.
+- [ ] No pongas `role="alert"` en cada hermano dentro del contenedor — con un solo alert en el contenedor el lector anuncia el bloque completo.
 
 <Aside type="note" title="¿Necesitas warnings?">
 `ngx-error-stack` solo modela errores de validación. Los warnings con `role="status"` no forman parte de v1.0.0.

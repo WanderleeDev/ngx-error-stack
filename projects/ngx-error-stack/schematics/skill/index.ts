@@ -37,7 +37,7 @@ Project setup for project \`${config.project}\`: display strategy \`${config.sho
 
 - **MANDATORY RULE**: If the user asks for error UI (messages, styling, custom error markup), you **MUST** ask them to choose:
   - **Inline errors** (\`[ngxErrorControl]\`) — auto-injected \`<span role="alert">\` nodes, zero HTML.
-  - **Custom error component** — implement \`NgxErrorComponentContract\` (single error) or \`NgxErrorComponentBatchContract\` (all errors of a field, recommended with \`errorDisplay: 'all'\`).
+  - **Custom error component** — implement \`NgxErrorComponentContract\`: one container instance receiving every visible message (\`messages\` + \`errorIds\` + \`errorId\` inputs; a single message with \`errorDisplay: 'first'\`, all of them with \`'all'\`).
 - **Exception**: If the user explicitly states the approach, skip the question and implement it directly.
 - **Messages Inquiry**: Ask whether validation messages should be centralized in \`provideErrorStack({ messages })\` (recommended) or written inline per validator. The default catalog is merged under any custom \`messages\`, so only overridden keys need to be written.
 - **DO NOT** generate code or configs until the user responds to these questions.
@@ -86,7 +86,7 @@ provideErrorStack({
   defaultErrorClass: 'ngx-error-message', // CSS class(es) for auto-injected nodes (space-separated)
   messages: {}, // catalog of formatters keyed by validator kind, merged over the defaults
   errorDisplay: 'first', // 'first' (default) or 'all' (single container live region)
-  errorComponent: null, // custom component implementing NgxErrorComponentContract (or batch)
+  errorComponent: null, // custom component implementing NgxErrorComponentContract
   submitAnnouncement: true, // true | false | (errorCount) => string
 })
 \`\`\`
@@ -139,13 +139,9 @@ Attaches a control to the error engine. On the same element as \`[formField]\` i
 
 ## Custom error components
 
-### Single error — \`NgxErrorComponentContract\`
+### \`NgxErrorComponentContract\` (the only contract)
 
-Signal inputs: \`message\`, \`errorId\`. The template **MUST** include \`[id]="errorId()"\` and \`role="alert"\` — the library never adds them to your markup. Register with \`provideErrorStack({ errorComponent: MyErrorComponent })\` and keep using \`ngxErrorControl\`.
-
-### Batch (all errors of a field) — \`NgxErrorComponentBatchContract\`
-
-Signal inputs: \`messages\`, \`errorIds\`, \`errorId\`. Detected automatically via the \`messages\` input; one instance per field with every visible message. Container: \`[id]="errorId()"\` + \`role="alert"\`; each message SHOULD bind \`[id]="errorIds()[$index]"\` (container id \`ngx-error-7\`, item ids \`ngx-error-7-1\`, \`ngx-error-7-2\`, ... — always unique and matching \`visibleErrors()\`):
+One container instance per field receives every visible message: a single message with \`errorDisplay: 'first'\`, all of them with \`'all'\`. Signal inputs: \`messages\`, \`errorIds\`, \`errorId\`. The container **MUST** render \`[id]="errorId()"\` and \`role="alert"\` — the library never adds them to your markup — and each message SHOULD bind \`[id]="errorIds()[$index]"\` (container id \`ngx-error-7\`, item ids \`ngx-error-7-1\`, \`ngx-error-7-2\`, ... — always unique and matching \`visibleErrors()\`). Register with \`provideErrorStack({ errorComponent: MyErrorComponent })\` and keep using \`ngxErrorControl\`. The instance is created when the first error becomes visible and destroyed when there are none, so \`messages()\` is never empty.
 
 \`\`\`html
 <ul [id]="errorId()" role="alert">

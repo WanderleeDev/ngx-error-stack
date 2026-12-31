@@ -25,17 +25,12 @@ The live-region structure is derived automatically from `errorDisplay`:
 | `'first'` | One `role="alert"` node with its own id (`ngx-error-N`). | Only one error is rendered per field, so a single alert node is enough. |
 
 <Aside type="tip" title="Linking individual errors">
-`visibleErrors()` still exposes one item per visible error (with `errorId`, `message`, `label`, and `focus()`). If you need one DOM `role="alert"` node per message for your own summary, use a per-error custom component (`NgxErrorComponentContract`).
+`visibleErrors()` still exposes one item per visible error (with `errorId`, `message`, `label`, and `focus()`), regardless of how the inline nodes are rendered.
 </Aside>
 
 ## With a custom error component
 
-When you register `errorComponent`, the component contract decides how multiple errors are rendered:
-
-- **Per-error contract** (`message` + `errorId` inputs): one component instance per visible error.
-- **Batch contract** (`messages` + `errorIds` + `errorId` inputs): one single instance receiving every visible message.
-
-The automatic container/per-error rendering only applies to the built-in error nodes. See [Custom Error Component](/guides/custom-error-component/) for both contracts.
+When you register `errorComponent`, the component is a single **container live region** per field (`NgxErrorComponentContract`: `messages` + `errorIds` + `errorId` inputs): it receives every visible message — one with `'first'`, all of them with `'all'`. The automatic container/per-error rendering only applies to the built-in error nodes. See [Custom Error Component](/guides/custom-error-component/).
 
 ## Submit announcement
 

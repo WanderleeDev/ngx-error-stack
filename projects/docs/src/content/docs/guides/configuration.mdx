@@ -42,7 +42,7 @@ export const appConfig: ApplicationConfig = {
 ## Notes
 
 - `provideErrorStack()` returns `EnvironmentProviders`: register it in `app.config.ts` (or a route-level `providers` array), not in a standalone component's `providers`.
-- `errorComponent` declares its inputs at compile time via the TypeScript contract, and the library validates them at runtime too: a component missing `message`/`errorId` (or `messages` for batch mode) is ignored with a `console.warn` and the default `<span role="alert">` nodes render instead.
+- `errorComponent` declares its inputs at compile time via the TypeScript contract, and the library validates them at runtime too: a component missing `messages`/`errorIds`/`errorId` is ignored with a `console.warn` and the default `<span role="alert">` nodes render instead.
 - Both directives must be imported by your standalone component: forgetting `NgxErrorFormDirective` leaves `ngxErrorForm` as a dead attribute with no warning (no live region, no submit tracking, no ARIA).
 - `focusFirstInvalidOnSubmit` uses the controls registered through `ngxErrorControl` (DOM order) and falls back to `[aria-invalid="true"], .ng-invalid`.
 - `defaultErrorClass` only applies to the built-in error nodes, not to a custom `errorComponent`.

@@ -34,7 +34,7 @@ Checklist:
 
 **Cause:** a custom `errorComponent` did not render an element with `[id]="errorId()"`, or it rendered the id on a different element than the message container.
 
-**Fix:** bind `[id]="errorId()"` on the element that contains the message (or the batch container) and add `role="alert"`. In batch mode, bind `[id]="errorIds()[$index]"` on each message element.
+**Fix:** bind `[id]="errorId()"` on the container element and add `role="alert"`. Bind `[id]="errorIds()[$index]"` on each message element.
 
 ## A custom component is not announced by screen readers
 
@@ -44,9 +44,9 @@ Checklist:
 
 ## Multiple errors show several alerts at once
 
-**Cause:** a per-error custom component with several messages visible at once.
+**Cause:** hard-coded `role="alert"` on every message element inside a custom component (or on siblings around the built-in nodes).
 
-**Fix:** switch your custom component to the batch contract (`NgxErrorComponentBatchContract`) so screen readers announce one block. Built-in error nodes already use a single container when `errorDisplay: 'all'`.
+**Fix:** keep a single `role="alert"` on the container so screen readers announce one block. Built-in error nodes already use a single container when `errorDisplay: 'all'`.
 
 ## Errors appear in an unexpected order
 
@@ -74,7 +74,7 @@ Checklist:
 
 ## Custom component does not update or stays visible
 
-Check that inputs are declared with `input.required` (or `input`) and that the component is standalone-compatible. The library updates `message`/`errorId` (per-error) or `messages`/`errorIds`/`errorId` (batch) on every change and destroys the instance when no errors are visible.
+Check that inputs are declared with `input.required` (or `input`) and that the component is standalone-compatible. The library updates `messages`/`errorIds`/`errorId` on every change and destroys the instance when no errors are visible.
 
 <Aside type="note" title="Still stuck?">
 Open an issue with a minimal reproduction at [github.com/WanderleeDev/ngx-error-stack/issues](https://github.com/WanderleeDev/ngx-error-stack/issues).

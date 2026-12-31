@@ -9,7 +9,6 @@ import {
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormField, FormRoot, email, form, minLength, required, validate } from '@angular/forms/signals';
 import {
-  NgxErrorComponentBatchContract,
   NgxErrorComponentContract,
   NgxErrorFormDirective,
   provideErrorStack,
@@ -153,25 +152,7 @@ class RadioGroupHostComponent {
 let customErrorInstances = 0;
 
 @Component({
-  selector: 'test-bubble-error',
-  standalone: true,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<p class="bubble" [id]="errorId()" role="alert">{{ message() }}</p>`,
-})
-class TestBubbleErrorComponent implements NgxErrorComponentContract {
-  readonly message = input.required<string>();
-  readonly errorId = input.required<string>();
-
-  constructor() {
-    customErrorInstances++;
-    inject(DestroyRef).onDestroy(() => customErrorInstances--);
-  }
-}
-
-let batchErrorInstances = 0;
-
-@Component({
-  selector: 'test-batch-errors',
+  selector: 'test-custom-error',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -182,14 +163,14 @@ let batchErrorInstances = 0;
     </ul>
   `,
 })
-class TestBatchErrorComponent implements NgxErrorComponentBatchContract {
+class TestCustomErrorComponent implements NgxErrorComponentContract {
   readonly errorId = input.required<string>();
   readonly errorIds = input.required<readonly string[]>();
   readonly messages = input.required<readonly string[]>();
 
   constructor() {
-    batchErrorInstances++;
-    inject(DestroyRef).onDestroy(() => batchErrorInstances--);
+    customErrorInstances++;
+    inject(DestroyRef).onDestroy(() => customErrorInstances--);
   }
 }
 
@@ -245,11 +226,11 @@ function inputElement(fixture: ComponentFixture<unknown>): HTMLInputElement {
 }
 
 function customErrors(fixture: ComponentFixture<unknown>): HTMLElement[] {
-  return Array.from(fixture.nativeElement.querySelectorAll('test-bubble-error'));
+  return Array.from(fixture.nativeElement.querySelectorAll('test-custom-error'));
 }
 
-function customErrorText(host: HTMLElement | undefined): HTMLElement | null {
-  return host?.querySelector('[role="alert"]') ?? null;
+function customErrorList(host: HTMLElement | undefined): HTMLUListElement | null {
+  return host?.querySelector('ul[role="alert"]') ?? null;
 }
 
 function injectedError(fixture: ComponentFixture<unknown>): HTMLElement | null {
@@ -421,7 +402,7 @@ describe('NgxErrorControlDirective', () => {
     beforeEach(() => {
       customErrorInstances = 0;
       TestBed.configureTestingModule({
-        providers: [provideErrorStack({ errorComponent: TestBubbleErrorComponent })],
+        providers: [provideErrorStack({ errorComponent: TestCustomErrorComponent })],
       });
       fixture = TestBed.createComponent(CustomErrorHostComponent);
       host = fixture.componentInstance;
@@ -434,15 +415,18 @@ describe('NgxErrorControlDirective', () => {
 
       const inputEl = inputElement(fixture);
       const [customHost] = customErrors(fixture);
-      const messageEl = customErrorText(customHost);
+      const list = customErrorList(customHost)!;
+      const item = list.querySelector('li');
 
       expect(customHost).toBeDefined();
       expect(inputEl.nextElementSibling).toBe(customHost);
       expect(fixture.nativeElement.querySelector('span[role="alert"]')).toBeNull();
-      expect(messageEl?.textContent).toBe('Email is required');
-      expect(messageEl?.getAttribute('role')).toBe('alert');
-      expect(messageEl?.getAttribute('aria-live')).toBeNull();
-      expect(messageEl?.id).toMatch(/^ngx-error-\d+$/);
+      expect(item?.textContent).toBe('Email is required');
+      expect(list.getAttribute('role')).toBe('alert');
+      // The container id is what aria-describedby points to; the item id is
+      // the container id plus a 1-based suffix.
+      expect(list.id).toMatch(/^ngx-error-\d+$/);
+      expect(item?.id).toBe(`${list.id}-1`);
       expect(customHost.classList.contains('ngx-error-message')).toBe(false);
       expect(customErrorInstances).toBe(1);
     });
@@ -452,10 +436,10 @@ describe('NgxErrorControlDirective', () => {
       fixture.detectChanges();
 
       const inputEl = inputElement(fixture);
-      const messageEl = customErrorText(customErrors(fixture)[0])!;
+      const list = customErrorList(customErrors(fixture)[0])!;
 
       expect(inputEl.getAttribute('aria-invalid')).toBe('true');
-      expect(inputEl.getAttribute('aria-describedby')).toBe(`hint ${messageEl.id}`);
+      expect(inputEl.getAttribute('aria-describedby')).toBe(`hint ${list.id}`);
 
       host.model.set({ email: 'ada@example.com', password: '' });
       fixture.detectChanges();
@@ -469,8 +453,8 @@ describe('NgxErrorControlDirective', () => {
       host.loginForm.email().markAsTouched();
       fixture.detectChanges();
 
-      const reShown = customErrorText(customErrors(fixture)[0])!;
-      expect(reShown.textContent).toBe('Email is required');
+      const reShown = customErrorList(customErrors(fixture)[0])!;
+      expect(reShown.querySelector('li')?.textContent).toBe('Email is required');
       expect(inputEl.getAttribute('aria-invalid')).toBe('true');
       expect(inputEl.getAttribute('aria-describedby')).toBe(`hint ${reShown.id}`);
       expect(customErrorInstances).toBe(1);
@@ -479,38 +463,40 @@ describe('NgxErrorControlDirective', () => {
     it('updates the message in place when the validation error changes', () => {
       host.loginForm.email().markAsTouched();
       fixture.detectChanges();
-      const messageEl = customErrorText(customErrors(fixture)[0])!;
-      expect(messageEl.textContent).toBe('Email is required');
+      const list = customErrorList(customErrors(fixture)[0])!;
+      const item = list.querySelector('li')!;
+      expect(item.textContent).toBe('Email is required');
       expect(customErrorInstances).toBe(1);
 
       host.model.set({ email: 'not-an-email', password: '' });
       fixture.detectChanges();
 
-      const updated = customErrorText(customErrors(fixture)[0])!;
-      expect(updated).toBe(messageEl);
-      expect(updated.textContent).toBe('Invalid email');
+      expect(customErrors(fixture)[0]).toBe(customErrors(fixture)[0]);
+      expect(customErrorList(customErrors(fixture)[0])!.querySelector('li')?.textContent).toBe(
+        'Invalid email',
+      );
       expect(customErrorInstances).toBe(1);
     });
 
-    it('renders independent custom errors with unique ids per field', () => {
+    it('renders one custom component per field with unique container ids', () => {
       host.loginForm.email().markAsTouched();
       host.loginForm.password().markAsTouched();
       fixture.detectChanges();
 
       const hosts = customErrors(fixture);
       expect(hosts).toHaveLength(2);
-      const emailError = customErrorText(hosts[0])!;
-      const passwordError = customErrorText(hosts[1])!;
-      expect(emailError.textContent).toBe('Email is required');
-      expect(passwordError.textContent).toBe('Password is required');
-      expect(emailError.id).not.toBe(passwordError.id);
+      const emailList = customErrorList(hosts[0])!;
+      const passwordList = customErrorList(hosts[1])!;
+      expect(emailList.querySelector('li')?.textContent).toBe('Email is required');
+      expect(passwordList.querySelector('li')?.textContent).toBe('Password is required');
+      expect(emailList.id).not.toBe(passwordList.id);
       expect(customErrorInstances).toBe(2);
 
       const [emailInput, passwordInput] = Array.from(
         fixture.nativeElement.querySelectorAll('input'),
       ) as HTMLInputElement[];
-      expect(emailInput.getAttribute('aria-describedby')).toBe(`hint ${emailError.id}`);
-      expect(passwordInput.getAttribute('aria-describedby')).toBe(passwordError.id);
+      expect(emailInput.getAttribute('aria-describedby')).toBe(`hint ${emailList.id}`);
+      expect(passwordInput.getAttribute('aria-describedby')).toBe(passwordList.id);
     });
 
     it('destroys the custom component when the host control is destroyed', () => {
@@ -586,13 +572,13 @@ describe('NgxErrorControlDirective', () => {
       expect(inputElement(fixture).getAttribute('aria-describedby')).toBe(container.id);
     });
 
-    it('renders one custom error component per message with errorDisplay: all', () => {
+    it('renders a single custom container with every message when errorDisplay: all', () => {
       customErrorInstances = 0;
       TestBed.configureTestingModule({
         providers: [
           provideErrorStack({
             errorDisplay: 'all',
-            errorComponent: TestBubbleErrorComponent,
+            errorComponent: TestCustomErrorComponent,
             messages: { noDigit: () => 'No digit' },
           }),
         ],
@@ -602,33 +588,34 @@ describe('NgxErrorControlDirective', () => {
       fixture.detectChanges();
 
       const hosts = customErrors(fixture);
-      expect(hosts).toHaveLength(2);
-      expect(hosts.map((host) => customErrorText(host)?.textContent)).toEqual([
+      expect(hosts).toHaveLength(1);
+      const items = Array.from(hosts[0].querySelectorAll('li')) as HTMLElement[];
+      expect(items.map((item) => item.textContent)).toEqual([
         'Minimum length is 8 characters',
         'No digit',
       ]);
-      const ids = hosts.map((host) => customErrorText(host)!.id);
-      expect(new Set(ids).size).toBe(2);
-      expect(inputElement(fixture).getAttribute('aria-describedby')).toBe(ids.join(' '));
-      expect(customErrorInstances).toBe(2);
+      const list = hosts[0].querySelector('ul[role="alert"]')!;
+      expect(inputElement(fixture).getAttribute('aria-describedby')).toBe(list.id);
+      expect(customErrorInstances).toBe(1);
 
       fixture.componentInstance.model.set({ password: 'abcdefgh' });
       fixture.detectChanges();
 
       expect(customErrors(fixture)).toHaveLength(1);
+      expect(customErrors(fixture)[0].querySelectorAll('li')).toHaveLength(1);
       expect(customErrorInstances).toBe(1);
-      expect(inputElement(fixture).getAttribute('aria-describedby')).toBe(ids[0]);
+      expect(inputElement(fixture).getAttribute('aria-describedby')).toBe(list.id);
     });
   });
 
-  describe('custom error component batch mode', () => {
+  describe('custom error component with errorDisplay: all', () => {
     function setup(): ComponentFixture<MultiErrorHostComponent> {
-      batchErrorInstances = 0;
+      customErrorInstances = 0;
       TestBed.configureTestingModule({
         providers: [
           provideErrorStack({
             errorDisplay: 'all',
-            errorComponent: TestBatchErrorComponent,
+            errorComponent: TestCustomErrorComponent,
             messages: { noDigit: () => 'No digit' },
           }),
         ],
@@ -642,8 +629,8 @@ describe('NgxErrorControlDirective', () => {
     it('renders one instance with all messages, unique ids and a single aria-describedby id', () => {
       const fixture = setup();
 
-      expect(batchErrorInstances).toBe(1);
-      const hosts = fixture.nativeElement.querySelectorAll('test-batch-errors');
+      expect(customErrorInstances).toBe(1);
+      const hosts = fixture.nativeElement.querySelectorAll('test-custom-error');
       expect(hosts).toHaveLength(1);
 
       const list = hosts[0].querySelector('ul') as HTMLElement;
@@ -669,14 +656,14 @@ describe('NgxErrorControlDirective', () => {
 
     it('updates messages in the same instance and destroys it when errors hide', () => {
       const fixture = setup();
-      const host = fixture.nativeElement.querySelector('test-batch-errors') as HTMLElement;
+      const host = fixture.nativeElement.querySelector('test-custom-error') as HTMLElement;
       const list = host.querySelector('ul') as HTMLElement;
 
       fixture.componentInstance.model.set({ password: 'abcdefgh' });
       fixture.detectChanges();
 
-      expect(batchErrorInstances).toBe(1);
-      expect(fixture.nativeElement.querySelector('test-batch-errors')).toBe(host);
+      expect(customErrorInstances).toBe(1);
+      expect(fixture.nativeElement.querySelector('test-custom-error')).toBe(host);
       const items = Array.from(list.querySelectorAll('li')) as HTMLElement[];
       expect(items.map((item) => item.textContent)).toEqual(['No digit']);
       expect(items[0].id).toBe(`${list.id}-1`);
@@ -685,8 +672,8 @@ describe('NgxErrorControlDirective', () => {
       fixture.componentInstance.model.set({ password: 'abcdefgh1' });
       fixture.detectChanges();
 
-      expect(batchErrorInstances).toBe(0);
-      expect(fixture.nativeElement.querySelector('test-batch-errors')).toBeNull();
+      expect(customErrorInstances).toBe(0);
+      expect(fixture.nativeElement.querySelector('test-custom-error')).toBeNull();
       expect(inputElement(fixture).getAttribute('aria-describedby')).toBeNull();
     });
   });

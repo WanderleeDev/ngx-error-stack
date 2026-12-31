@@ -5,11 +5,7 @@ import {
   ViewContainerRef,
   reflectComponentType,
 } from '@angular/core';
-import {
-  NgxErrorComponentBatchContract,
-  NgxErrorComponentContract,
-  NgxErrorComponentType,
-} from '../models/error-component.models';
+import { NgxErrorComponentContract, NgxErrorComponentType } from '../models/error-component.models';
 
 let nextErrorId = 0;
 
@@ -24,17 +20,6 @@ export function nextNgxErrorId(): string {
   return `ngx-error-${++nextErrorId}`;
 }
 
-interface CustomErrorInstance {
-  ref: ComponentRef<NgxErrorComponentContract>;
-  element: HTMLElement;
-}
-
-/** Whether the component declares a `messages` input (batch mode). */
-function supportsBatchMessages(component: NgxErrorComponentType): boolean {
-  const mirror = reflectComponentType(component as Type<unknown>);
-  return !!mirror && mirror.inputs.some((input) => input.propName === 'messages');
-}
-
 /** Input names declared by the component, or `null` when reflection is unavailable. */
 function reflectDeclaredInputs(component: NgxErrorComponentType): Set<string> | null {
   const mirror = reflectComponentType(component as Type<unknown>);
@@ -45,27 +30,26 @@ function reflectDeclaredInputs(component: NgxErrorComponentType): Set<string> | 
  * Framework-agnostic DOM/ARIA controller used by the Signal Forms
  * `[ngxErrorControl]` directive.
  *
- * It injects one error node per visible message right after the host control
- * and wires `aria-invalid` + `aria-describedby`. ARIA updates are incremental:
- * the controller only adds/removes its own ids and preserves tokens (and
- * dynamic bindings) owned by the application.
+ * By default it injects one `<span role="alert">` node per visible message
+ * right after the host control and wires `aria-invalid` +
+ * `aria-describedby`. ARIA updates are incremental: the controller only
+ * adds/removes its own ids and preserves tokens (and dynamic bindings)
+ * owned by the application.
  */
 export class NgxErrorDomController {
   private readonly errorId: string;
   private readonly knownIds = new Set<string>();
   private readonly liveRegion: 'per-error' | 'container';
-  private readonly batchMode: boolean;
   /**
    * `false` when the configured component violates the contract (missing
-   * `message`/`errorId` inputs, or `messages` for batch mode): rendering
-   * falls back to the default `<span role="alert">` nodes instead of letting
-   * `setInput` throw NG0303 out of change detection.
+   * `messages`/`errorIds`/`errorId` inputs): rendering falls back to the
+   * default `<span role="alert">` nodes instead of letting `setInput`
+   * throw NG0303 out of change detection.
    */
   private readonly customComponentEnabled: boolean;
   private errorElements: HTMLElement[] = [];
-  private customComponents: CustomErrorInstance[] = [];
-  private batchComponent: {
-    ref: ComponentRef<NgxErrorComponentBatchContract>;
+  private customComponent: {
+    ref: ComponentRef<NgxErrorComponentContract>;
     element: HTMLElement;
   } | null = null;
   private containerElement: HTMLElement | null = null;
@@ -80,7 +64,7 @@ export class NgxErrorDomController {
     private readonly renderer: Renderer2,
     private readonly defaultErrorClass: string,
     errorId?: string,
-    private readonly customComponent?: NgxErrorCustomComponentOptions,
+    private readonly customComponentOptions?: NgxErrorCustomComponentOptions,
     liveRegion: 'per-error' | 'container' = 'per-error',
   ) {
     this.errorId = errorId ?? nextNgxErrorId();
@@ -88,25 +72,20 @@ export class NgxErrorDomController {
     this.knownIds.add(this.errorId);
 
     let enabled = false;
-    this.batchMode = false;
-    if (customComponent) {
-      const declared = reflectDeclaredInputs(customComponent.component);
-      if (declared === null) {
-        // Reflection unavailable (e.g. JIT without metadata): trust the
-        // TypeScript contract and keep the previous behavior.
-        enabled = true;
-        this.batchMode = supportsBatchMessages(customComponent.component);
-      } else if (declared.has('messages')) {
-        this.batchMode = true;
-        enabled = true;
-      } else if (declared.has('message') && declared.has('errorId')) {
-        enabled = true;
-      } else {
+    if (customComponentOptions) {
+      const declared = reflectDeclaredInputs(customComponentOptions.component);
+      if (
+        declared !== null &&
+        (!declared.has('messages') || !declared.has('errorIds') || !declared.has('errorId'))
+      ) {
         console.warn(
           '[ngx-error-stack] The configured errorComponent does not declare the required inputs ' +
-            "(single mode: message + errorId; batch mode: messages + errorIds + errorId). " +
+            '(messages + errorIds + errorId). ' +
             'Falling back to the default <span role="alert"> error nodes.',
         );
+      } else {
+        // Reflection unavailable (declared === null): trust the TypeScript contract.
+        enabled = true;
       }
     }
     this.customComponentEnabled = enabled;
@@ -125,12 +104,13 @@ export class NgxErrorDomController {
   }
 
   /**
-   * Id of the element representing the error at `index`: in batch mode the
-   * container id plus a 1-based suffix (never collides with `errorId`), so
-   * `visibleErrors()` matches the `<li>` ids the custom component renders.
+   * Id of the element representing the error at `index`: with a custom
+   * component it is the container id plus a 1-based suffix (never collides
+   * with the container `errorId`), so `visibleErrors()` matches the message
+   * ids the component renders.
    */
   errorIdForIndex(index: number): string {
-    if (this.batchMode) {
+    if (this.customComponentOptions && this.customComponentEnabled) {
       return `${this.errorId}-${index + 1}`;
     }
     return this.idAt(index);
@@ -141,12 +121,8 @@ export class NgxErrorDomController {
     const items = normalizeTexts(texts);
 
     if (items.length > 0) {
-      if (this.customComponent && this.customComponentEnabled) {
-        if (this.batchMode) {
-          this.renderBatchComponent(items);
-        } else {
-          this.renderCustomComponents(items);
-        }
+      if (this.customComponentOptions && this.customComponentEnabled) {
+        this.renderCustomComponent(items);
       } else {
         this.renderDefaultElements(items);
       }
@@ -228,57 +204,24 @@ export class NgxErrorDomController {
     return element;
   }
 
-  private renderCustomComponents(texts: readonly string[]): void {
-    this.removeDefaultElements();
-    const options = this.customComponent;
-    if (!options) return;
-
-    while (this.customComponents.length < texts.length) {
-      const ref = options.viewContainerRef.createComponent(
-        options.component as Type<NgxErrorComponentContract>,
-      );
-      const element = ref.location.nativeElement as HTMLElement;
-      this.customComponents.push({ ref, element });
-    }
-
-    while (this.customComponents.length > texts.length) {
-      const instance = this.customComponents.pop();
-      if (!instance) continue;
-      instance.ref.destroy();
-      this.removeElement(instance.element);
-    }
-
-    this.customComponents.forEach((instance, index) => {
-      instance.ref.setInput('message', texts[index]);
-      instance.ref.setInput('errorId', this.idAt(index));
-    });
-
-    this.placeElements(this.customComponents.map((instance) => instance.element));
-  }
-
-  /**
-   * Batch mode: one custom component instance receives every visible message.
-   * The component is the live-region container (its `errorId` is what
-   * `aria-describedby` points to), so a single id is wired.
-   */
-  private renderBatchComponent(texts: readonly string[]): void {
+  private renderCustomComponent(texts: readonly string[]): void {
     this.removeDefaultElements();
     this.removeContainer();
 
-    const options = this.customComponent;
+    const options = this.customComponentOptions;
     if (!options) return;
 
-    if (!this.batchComponent) {
+    if (!this.customComponent) {
       const ref = options.viewContainerRef.createComponent(
-        options.component as Type<NgxErrorComponentBatchContract>,
-      ) as ComponentRef<NgxErrorComponentBatchContract>;
-      this.batchComponent = {
+        options.component as Type<NgxErrorComponentContract>,
+      ) as ComponentRef<NgxErrorComponentContract>;
+      this.customComponent = {
         ref,
         element: ref.location.nativeElement as HTMLElement,
       };
     }
 
-    const instance = this.batchComponent;
+    const instance = this.customComponent;
     instance.ref.setInput('messages', texts);
     instance.ref.setInput(
       'errorIds',
@@ -378,13 +321,9 @@ export class NgxErrorDomController {
   }
 
   private activeIds(): string[] {
-    if (this.customComponent) {
-      // Batch mode renders one component (its errorId is the only id);
-      // per-error components render one element per message with its own id.
-      if (this.batchMode) return [this.errorId];
-      return Array.from({ length: this.customComponents.length }, (_, index) =>
-        this.idAt(index),
-      );
+    // A custom component is a single container: its errorId is the only id.
+    if (this.customComponentOptions && this.customComponentEnabled) {
+      return [this.errorId];
     }
     if (this.liveRegion === 'container') {
       return [this.errorId];
@@ -413,15 +352,10 @@ export class NgxErrorDomController {
   }
 
   private destroyCustomComponents(): void {
-    for (const instance of this.customComponents) {
-      instance.ref.destroy();
-      this.removeElement(instance.element);
-    }
-    this.customComponents = [];
-    if (this.batchComponent) {
-      this.batchComponent.ref.destroy();
-      this.removeElement(this.batchComponent.element);
-      this.batchComponent = null;
+    if (this.customComponent) {
+      this.customComponent.ref.destroy();
+      this.removeElement(this.customComponent.element);
+      this.customComponent = null;
     }
   }
 

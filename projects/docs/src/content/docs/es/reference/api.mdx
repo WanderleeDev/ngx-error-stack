@@ -19,9 +19,8 @@ import { Badge } from '@astrojs/starlight/components';
 | `NgxErrorFormDirective` (`ngxErrorForm`) | directiva | Estado de submit, auto-foco, anuncio de submit, `visibleErrors()`. |
 | `NgxErrorControlDirective` (`ngxErrorControl`) | directiva | Inyección del nodo de error + cableado ARIA. |
 | `NGX_DEFAULT_ERROR_MESSAGES` | const | Catálogo default de mensajes. |
-| `NgxErrorComponentContract` | interface | Contrato por-error para componente custom. |
-| `NgxErrorComponentBatchContract` | interface | Contrato batch para componente custom. |
-| `NgxErrorComponentType` | type | `Type<NgxErrorComponentContract> \| Type<NgxErrorComponentBatchContract>`. |
+| `NgxErrorComponentContract` | interface | Contrato contenedor para componente custom. |
+| `NgxErrorComponentType` | type | `Type<NgxErrorComponentContract>`. |
 | `NgxErrorDomController`, `nextNgxErrorId` | clase / función | Controlador DOM/ARIA agnóstico y generador de ids. |
 | `resolveControlLabel`, `findFocusableElement`, `isFocusedWithin`, `NGX_FOCUSABLE_SELECTOR` | utils | Resolución de label y helpers de foco. |
 | `isGroupControl`, `resolveGroupOwner`, `isPassiveGroupControl` | utils | Helpers de pertenencia de grupos radio/checkbox. |
@@ -82,30 +81,19 @@ interface ErrorSummaryItem {
 }
 ```
 
-## Contratos de componentes custom
+## Contrato de componente custom
 
-### `NgxErrorComponentContract` (por-error)
+### `NgxErrorComponentContract` (contenedor)
 
 ```ts
 interface NgxErrorComponentContract {
-  readonly message: InputSignal<string>;
-  readonly errorId: InputSignal<string>;
-}
-```
-
-El componente **debe** enlazar `[id]="errorId()"` y `role="alert"` en el elemento que contiene el mensaje.
-
-### `NgxErrorComponentBatchContract` (batch)
-
-```ts
-interface NgxErrorComponentBatchContract {
   readonly errorId: InputSignal<string>; // id del contenedor → aria-describedby
   readonly errorIds: InputSignal<readonly string[]>; // ngx-error-7-1, ngx-error-7-2, ...
-  readonly messages: InputSignal<readonly string[]>; // todos los mensajes visibles
+  readonly messages: InputSignal<readonly string[]>; // mensajes visibles (1 con 'first', todos con 'all')
 }
 ```
 
-El componente **debe** enlazar `[id]="errorId()"` y `role="alert"` en el contenedor y **debería** enlazar `[id]="errorIds()[$index]"` en cada elemento de mensaje. Declarar un input `messages` cambia automáticamente a modo batch.
+Una instancia contenedor por campo recibe todos los mensajes visibles: un mensaje con `errorDisplay: 'first'`, todos con `'all'`. El componente **debe** enlazar `[id]="errorId()"` y `role="alert"` en el contenedor y **debería** enlazar `[id]="errorIds()[$index]"` en cada elemento de mensaje. La instancia se crea cuando el primer error se hace visible y se destruye cuando no queda ninguno, así que `messages()` nunca está vacío.
 
 ## Tipos
 
@@ -115,9 +103,7 @@ type ErrorDisplayMode = 'first' | 'all';
 type ErrorMessageFn<T = Record<string, any>> = (params: T) => string;
 type ErrorMessages = Record<string, ErrorMessageFn>;
 type FieldLike = FieldStateLike | (() => FieldStateLike);
-type NgxErrorComponentType =
-  | Type<NgxErrorComponentContract>
-  | Type<NgxErrorComponentBatchContract>;
+type NgxErrorComponentType = Type<NgxErrorComponentContract>;
 
 interface SignalValidationError {
   readonly kind: string;

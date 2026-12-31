@@ -34,7 +34,7 @@ Checklist:
 
 **Causa:** un `errorComponent` custom no renderizó un elemento con `[id]="errorId()"`, o puso el id en un elemento distinto al que contiene el mensaje.
 
-**Solución:** enlaza `[id]="errorId()"` en el elemento que contiene el mensaje (o en el contenedor batch) y añade `role="alert"`. En modo batch, enlaza `[id]="errorIds()[$index]"` en cada elemento de mensaje.
+**Solución:** enlaza `[id]="errorId()"` en el elemento contenedor y añade `role="alert"`. Enlaza `[id]="errorIds()[$index]"` en cada elemento de mensaje.
 
 ## Un componente custom no se anuncia en el lector de pantalla
 
@@ -44,9 +44,9 @@ Checklist:
 
 ## Varios errores muestran varios alerts a la vez
 
-**Causa:** un componente custom por-error con varios mensajes visibles a la vez.
+**Causa:** `role="alert"` escrito a mano en cada elemento de mensaje dentro de un componente custom (o en hermanos junto a los nodos integrados).
 
-**Solución:** cambia tu componente custom al contrato batch (`NgxErrorComponentBatchContract`) para que el lector anuncie un solo bloque. Los nodos de error por defecto ya usan un único contenedor con `errorDisplay: 'all'`.
+**Solución:** deja un único `role="alert"` en el contenedor para que el lector anuncie un solo bloque. Los nodos de error por defecto ya usan un único contenedor con `errorDisplay: 'all'`.
 
 ## Los errores aparecen en un orden inesperado
 
@@ -74,7 +74,7 @@ Checklist:
 
 ## El componente custom no se actualiza o sigue visible
 
-Verifica que los inputs estén declarados con `input.required` (o `input`) y que el componente sea compatible con standalone. La librería actualiza `message`/`errorId` (por-error) o `messages`/`errorIds`/`errorId` (batch) en cada cambio y destruye la instancia cuando no hay errores visibles.
+Verifica que los inputs estén declarados con `input.required` (o `input`) y que el componente sea compatible con standalone. La librería actualiza `messages`/`errorIds`/`errorId` en cada cambio y destruye la instancia cuando no hay errores visibles.
 
 <Aside type="note" title="¿Sigues atascado?">
 Abre un issue con una reproducción mínima en [github.com/WanderleeDev/ngx-error-stack/issues](https://github.com/WanderleeDev/ngx-error-stack/issues).

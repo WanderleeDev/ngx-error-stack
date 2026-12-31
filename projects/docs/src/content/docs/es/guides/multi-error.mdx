@@ -25,17 +25,12 @@ La estructura de la live region se deduce automáticamente de `errorDisplay`:
 | `'first'` | Un nodo `role="alert"` con su propio id (`ngx-error-N`). | Solo se renderiza un error por campo, así que un único nodo alert basta. |
 
 <Aside type="tip" title="Enlazar errores individuales">
-`visibleErrors()` sigue exponiendo un item por cada error visible (con `errorId`, `message`, `label` y `focus()`). Si necesitas un nodo `role="alert"` por mensaje en el DOM para tu propio resumen, usa un componente custom por-error (`NgxErrorComponentContract`).
+`visibleErrors()` sigue exponiendo un item por cada error visible (con `errorId`, `message`, `label` y `focus()`), sin importar cómo se rendericen los nodos inline.
 </Aside>
 
 ## Con un componente de error custom
 
-Cuando registras `errorComponent`, el contrato del componente decide cómo se renderizan varios errores:
-
-- **Contrato por-error** (inputs `message` + `errorId`): una instancia por error visible.
-- **Contrato batch** (inputs `messages` + `errorIds` + `errorId`): una única instancia que recibe todos los mensajes visibles.
-
-El renderizado automático container/per-error solo aplica a los nodos de error por defecto. Ver [Componente de error personalizado](/es/guides/custom-error-component/) para ambos contratos.
+Cuando registras `errorComponent`, el componente es un único **live region contenedor** por campo (`NgxErrorComponentContract`: inputs `messages` + `errorIds` + `errorId`): recibe todos los mensajes visibles — uno con `'first'`, todos con `'all'`. El renderizado automático container/per-error solo aplica a los nodos de error por defecto. Ver [Componente de error personalizado](/es/guides/custom-error-component/).
 
 ## Anuncio al enviar
 
