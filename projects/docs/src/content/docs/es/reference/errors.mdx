@@ -1,0 +1,81 @@
+---
+title: Errores comunes
+description: Solución de los problemas más frecuentes al usar ngx-error-stack.
+---
+
+import { Badge, Aside } from "@astrojs/starlight/components";
+
+## `ng add` rechaza el proyecto
+
+**Causa:** la versión de Angular es menor que 21.2, así que Signal Forms (o `FormRoot` / `submission`) no está disponible.
+
+**Solución:** actualiza a Angular 21.2+ o 22.x. El schematic aborta con un mensaje claro en vez de instalar una configuración rota.
+
+## NG8022: Setting the `name` attribute is not allowed on nodes using `[formField]`
+
+**Causa:** Signal Forms de Angular gestiona el nombre del input por sí mismo; añadiste `name="..."` a un input que también tiene `[formField]`.
+
+**Solución:** elimina `name` de los inputs que usan `[formField]`. Aplica también a radios:
+
+```html
+<input type="radio" value="basic" [formField]="form.plan" ngxErrorControl />
+```
+
+## No se renderiza ningún error
+
+Checklist:
+
+1. El input tiene `ngxErrorControl` y además `[formField]` o `[ngxErrorControl]="form.field"`.
+2. El campo es realmente inválido para la estrategia `showOn` actual. Con el default `touched-or-submit`, los errores aparecen cuando el campo fue tocado o el formulario se envió.
+3. El formulario tiene `ngxErrorForm` (o el control recibe `[submitted]`) si dependes del submit.
+4. No registraste un `errorComponent` custom que no renderiza `errorId()` / `message()`.
+
+## `aria-describedby` apunta a un id inexistente
+
+**Causa:** un `errorComponent` custom no renderizó un elemento con `[id]="errorId()"`, o puso el id en un elemento distinto al que contiene el mensaje.
+
+**Solución:** enlaza `[id]="errorId()"` en el elemento que contiene el mensaje (o en el contenedor batch) y añade `role="alert"`. En modo batch, enlaza `[id]="errorIds()[$index]"` en cada elemento de mensaje.
+
+## Un componente custom no se anuncia en el lector de pantalla
+
+**Causa:** el template del componente no tiene `role="alert"` (o `aria-live`) en el elemento del mensaje.
+
+**Solución:** añade `role="alert"` al elemento con `[id]="errorId()"`. La librería nunca inyecta el rol en tu template; sin él el mensaje sigue asociado por `aria-describedby` pero no se anuncia al aparecer.
+
+## Varios errores muestran varios alerts a la vez
+
+**Causa:** `errorDisplay: 'all'` con `errorLiveRegion: 'per-error'`, o un componente custom por-error con varios mensajes.
+
+**Solución:** usa el contenedor por defecto (`errorLiveRegion: 'container'`, default con `errorDisplay: 'all'`) o cambia tu componente custom al contrato batch (`NgxErrorComponentBatchContract`) para que el lector anuncie un solo bloque.
+
+## Los errores aparecen en un orden inesperado
+
+**Causa:** el orden viene de Signal Forms: orden de registro de validadores para validadores nativos, u orden de issues del schema para `validateStandardSchema()`.
+
+**Solución:** registra los validadores en el orden en que quieres mostrarlos. La librería no reordena errores y no tiene opción `errorPriority`.
+
+## `ngxErrorForm` bloquea mi submit nativo
+
+**Causa:** `preventDefault` es `true` por defecto, incluso en `<form ngxErrorForm>` sin `[formRoot]`.
+
+**Solución:** usa `[preventDefault]="false"` si quieres que el submit nativo continúe.
+
+## El estado submitted persiste tras un reset programático
+
+**Causa:** `resetSubmission()` solo se llama automáticamente en el evento nativo `reset`.
+
+**Solución:** llama a `errForm.resetSubmission()` después de `form.reset()`.
+
+## El grupo de radios muestra errores duplicados o ARIA por radio
+
+**Causa:** los radios no están dentro de un contenedor de grupo (`<fieldset>`, `[role="radiogroup"]` o `[role="group"]`).
+
+**Solución:** envuelve los radios en un `<fieldset>` con `<legend>` (o usa un grupo con role). El grupo pasa a ser dueño del único nodo de error y de los atributos ARIA, y los demás radios quedan pasivos.
+
+## El componente custom no se actualiza o sigue visible
+
+Verifica que los inputs estén declarados con `input.required` (o `input`) y que el componente sea compatible con standalone. La librería actualiza `message`/`errorId` (por-error) o `messages`/`errorIds`/`errorId` (batch) en cada cambio y destruye la instancia cuando no hay errores visibles.
+
+<Aside type="note" title="¿Sigues atascado?">
+Abre un issue con una reproducción mínima en [github.com/WanderleeDev/ngx-error-stack/issues](https://github.com/WanderleeDev/ngx-error-stack/issues).
+</Aside>

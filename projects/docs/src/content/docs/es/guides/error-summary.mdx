@@ -1,0 +1,84 @@
+---
+title: Resumen de errores
+description: Consume visibleErrors() para renderizar tu propio resumen de todos los errores visibles.
+---
+
+import { Badge, Aside } from "@astrojs/starlight/components";
+
+La librería no incluye a propósito un componente de resumen. En su lugar, `ngxErrorForm` expone un signal con todos los errores visibles actualmente para los controles registrados mediante `ngxErrorControl`.
+
+```html
+<form [formRoot]="signupForm" ngxErrorForm #errForm="ngxErrorForm">
+  ...
+</form>
+
+@if (errForm.hasErrors()) {
+  <ul aria-label="Errores del formulario">
+    @for (error of errForm.visibleErrors(); track error.errorId) {
+      <li>
+        <button type="button" (click)="error.focus()">
+          {{ error.label ? error.label + ': ' : '' }}{{ error.message }}
+        </button>
+      </li>
+    }
+  </ul>
+}
+```
+
+## `ErrorSummaryItem`
+
+| Campo       | Tipo             | Descripción |
+| ----------- | ---------------- | ----------- |
+| `errorId`   | `string`         | Id del nodo de error inline (o su id determinista si no se renderiza inline). |
+| `controlId` | `string \| null` | Id del control asociado, cuando lo tiene. |
+| `kind`      | `string`         | `kind` del validador (`required`, `email`, `standardSchema`, ...). |
+| `message`   | `string`         | Mensaje de error resuelto. |
+| `label`     | `string \| null` | Label accesible resuelto desde `aria-label`, `aria-labelledby`, `<label>` o `<legend>`. |
+| `focus()`   | `() => void`     | Enfoca el control asociado. |
+
+## Comportamiento
+
+- Los elementos se devuelven en **orden DOM** y preservan el orden de errores que devuelve Signal Forms para cada campo.
+- `errorDisplay` solo afecta al render inline, **no** a `visibleErrors()`. Incluso con `errorDisplay: 'first'`, el resumen lista todos los errores visibles de todos los campos.
+- Usa `errForm.hasErrors()` como chequeo corto de si hay al menos un error visible.
+- `visibleErrors()` respeta `showOn`: un error solo aparece cuando también sería visible inline (misma estrategia y estado de submit).
+- Con un componente custom batch, el `errorId` de cada elemento coincide con los ids `<li>` que renderiza tu componente (`ngx-error-7-1`, `ngx-error-7-2`, ...).
+
+<Aside type="tip" title="Pruébalo en vivo">
+La demo oficial renderiza un resumen `visibleErrors()` en vivo en el panel de estado. Cada botón llama a `error.focus()`.
+</Aside>
+
+## Ejemplo completo: resumen agrupado
+
+```ts
+import { Component, computed, viewChild } from '@angular/core';
+import { NgxErrorFormDirective } from 'ngx-error-stack';
+
+@Component({
+  selector: 'app-signup',
+  imports: [/* ... */],
+  template: `
+    <form [formRoot]="signupForm" ngxErrorForm #errForm="ngxErrorForm">
+      <!-- campos -->
+    </form>
+
+    <aside aria-label="Errores del formulario">
+      <h2>{{ errors().length }} errores</h2>
+      <ul>
+        @for (error of errors(); track error.errorId) {
+          <li>
+            <button type="button" (click)="error.focus()">
+              {{ error.label ?? error.kind }} — {{ error.message }}
+            </button>
+          </li>
+        }
+      </ul>
+    </aside>
+  `,
+})
+export class SignupComponent {
+  private readonly errForm = viewChild.required(NgxErrorFormDirective);
+  protected readonly errors = computed(() => this.errForm().visibleErrors());
+  // ...signupForm
+}
+```

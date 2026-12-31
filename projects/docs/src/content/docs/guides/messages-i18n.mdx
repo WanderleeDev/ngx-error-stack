@@ -1,0 +1,107 @@
+---
+title: Messages & i18n
+description: Message resolution order, default catalog, custom formatters and internationalization for <Badge text="ngx-error-stack" class="badge-angular" />.
+---
+
+import { Badge, Aside } from "@astrojs/starlight/components";
+
+## Resolution order
+
+`ErrorResolverService` resolves each error in this order:
+
+1. **Standard Schema formatter** (only for `kind: 'standardSchema'`): if `messages.standardSchema` is configured, it is used first. It receives the full error including `error.issue` (`code`, `message`, `path`). If it returns a blank string or throws, resolution falls through to the issue message.
+2. **Explicit message** from the Signal Forms schema:
+   ```ts
+   required(path.email, { message: 'We need your email to sign you in' });
+   ```
+3. **Global catalog** keyed by validator `kind` (see below).
+4. **Safe fallback:** `Invalid field (<kind>)`.
+
+`ErrorResolverService.resolveAll(errors)` resolves every error, preserving the order returned by Signal Forms.
+
+## Default catalog
+
+`NGX_DEFAULT_ERROR_MESSAGES` is exported and merged automatically under your `messages`:
+
+| Key         | Default message |
+| ----------- | --------------- |
+| `required`  | `This field is required` |
+| `email`     | `Please enter a valid email address` |
+| `minLength` | `Minimum length is ${minLength} characters` |
+| `maxLength` | `Maximum length is ${maxLength} characters` |
+| `min`       | `Value must be at least ${min}` |
+| `max`       | `Value must be at most ${max}` |
+| `pattern`   | `Invalid format` |
+| `parse`     | `Please enter a valid value` |
+
+## Custom messages
+
+Formatters receive the full Signal Forms error object, so validator parameters are available for interpolation:
+
+```ts
+import { provideErrorStack } from 'ngx-error-stack';
+
+provideErrorStack({
+  messages: {
+    required: () => 'Campo obligatorio',
+    minLength: ({ minLength }) => `Mínimo ${minLength} caracteres`,
+    taken: ({ value }) => `${value} ya está registrado`,
+  },
+});
+```
+
+Your entries are merged over the default catalog automatically, so you only override the keys you need.
+
+## `@angular/localize` (compile-time)
+
+Add `$localize` to the formatters you want to localize, then use the standard Angular workflow (`ng extract-i18n`, translation files, `ng build --localize`):
+
+```ts
+provideErrorStack({
+  messages: {
+    required: () => $localize`:@@errors.required:This field is required`,
+    minLength: ({ minLength }) =>
+      $localize`:@@errors.minLength:Minimum length is ${minLength}:minLength: characters`,
+  },
+});
+```
+
+<Aside type="note" title="Defaults are not translated automatically">
+`@angular/localize` does not translate the library defaults. Override the keys you use with `$localize` messages. Each locale is a separate build, as with any `@angular/localize` app.
+</Aside>
+
+## Runtime i18n (Transloco, ngx-translate, ...)
+
+Put the translator call inside the message formatter. Formatters are evaluated inside a `computed`, so reading a translation signal makes messages update reactively when the language changes:
+
+```ts
+provideErrorStack({
+  messages: {
+    required: () => translate('errors.required'),
+  },
+});
+```
+
+## Translating Standard Schema / Zod messages
+
+Zod issues arrive with their own `message`, used by default. To centralize or translate them, configure `messages.standardSchema`; it receives the full error and takes precedence over the issue message:
+
+```ts
+provideErrorStack({
+  messages: {
+    standardSchema: (error) => {
+      const issue = (error as { issue?: { code?: string; message?: string } }).issue;
+      switch (issue?.code) {
+        case 'too_small':
+          return translate('errors.too_small');
+        case 'invalid_format':
+          return translate('errors.invalid_format');
+        default:
+          return issue?.message ?? 'Invalid value';
+      }
+    },
+  },
+});
+```
+
+You can also localize Zod itself with its own locale configuration; in that case its issue messages are already translated and `messages.standardSchema` is optional.

@@ -1,0 +1,66 @@
+---
+title: Testing
+description: How to test applications and custom components built with <Badge text="ngx-error-stack" class="badge-angular" />.
+---
+
+import { Badge, Aside } from "@astrojs/starlight/components";
+
+The library ships no testing entry point; its behaviour is observable through standard DOM attributes, which makes it straightforward to test with Vitest, Jasmine or Jest.
+
+## Testing a form
+
+Submit the native form (or call `errForm.onSubmit()`), wait for the microtask, then assert the DOM:
+
+```ts
+import { TestBed } from '@angular/core/testing';
+import { provideErrorStack } from 'ngx-error-stack';
+
+it('shows the required errors and focuses the first invalid control', async () => {
+  TestBed.configureTestingModule({ providers: [provideErrorStack()] });
+  const fixture = TestBed.createComponent(LoginComponent);
+  fixture.detectChanges();
+
+  const form = fixture.nativeElement.querySelector('form') as HTMLFormElement;
+  form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  await fixture.whenStable();
+  await Promise.resolve();
+
+  const alerts = Array.from(
+    fixture.nativeElement.querySelectorAll('span[role="alert"]'),
+  ) as HTMLElement[];
+  expect(alerts.map((a) => a.textContent)).toEqual([
+    'This field is required',
+    'This field is required',
+  ]);
+
+  const email = fixture.nativeElement.querySelector('#email') as HTMLInputElement;
+  expect(email.getAttribute('aria-invalid')).toBe('true');
+  expect(email.getAttribute('aria-describedby')).toBe(alerts[0].id);
+  expect(document.activeElement).toBe(email);
+});
+```
+
+## What to assert
+
+- `role="alert"` nodes exist with the expected text.
+- With `errorDisplay: 'all'` the default is a **container**: `span[role="alert"] > span` holds one child per message, and `aria-describedby` points to the container id.
+- With `errorLiveRegion: 'per-error'` there is one `span[role="alert"]` per message, each with its own id.
+- `aria-invalid="true"` and `aria-describedby` on the control (or on the `<fieldset>` for radio/checkbox groups).
+- `aria-required="true"` on fields with a `required` validator.
+- Custom components: assert `[id]="errorId()"` resolves (`document.getElementById(describedBy)` is your component's element) and that `role="alert"` is present.
+- Batch components: `errorId()` is the container id and `errorIds()` are `${errorId}-1`, `${errorId}-2`, ... matching `visibleErrors()`.
+
+## Repository scripts
+
+From the workspace root:
+
+```bash
+npm test                # Vitest unit tests for the library
+npm run test:schematics # ng-add schematic tests
+npm run test:demo       # demo app tests
+npm run test:all        # all of the above
+```
+
+<Aside type="tip" title="Deterministic ids">
+Injected error ids are deterministic per instance (`ngx-error-N`, `ngx-error-N-2`, ...). In batch mode the container is `ngx-error-N` and each message item is `ngx-error-N-1`, `ngx-error-N-2`, ... — never duplicate ids.
+</Aside>

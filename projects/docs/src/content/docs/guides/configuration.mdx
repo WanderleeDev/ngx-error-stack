@@ -1,0 +1,80 @@
+---
+title: Configuration
+description: Detailed configuration options for <Badge text="ngx-error-stack" class="badge-angular" />.
+---
+
+import { Badge, Aside } from "@astrojs/starlight/components";
+
+Register the library once in your `app.config.ts`:
+
+```ts
+import { ApplicationConfig } from '@angular/core';
+import { provideErrorStack } from 'ngx-error-stack';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideErrorStack({
+      showOn: 'touched-or-submit',
+      errorDisplay: 'all',
+      errorLiveRegion: 'container',
+      defaultErrorClass: 'text-sm text-red-600',
+      messages: {
+        taken: ({ value }) => `${value} is already taken`,
+      },
+    }),
+  ],
+};
+```
+
+`provideErrorStack()` has sensible defaults even if you never call it, but registering it is recommended so messages and behaviour are centralized.
+
+## Options
+
+| Option                      | Type                                                       | Default                    | Description |
+| --------------------------- | ---------------------------------------------------------- | -------------------------- | ----------- |
+| `showOn`                    | `'touched' \| 'dirty' \| 'touched-or-submit' \| 'submit' \| 'immediate'` | `'touched-or-submit'` | When validation errors become visible. |
+| `focusFirstInvalidOnSubmit` | `boolean`                                                  | `true`                     | Focus and scroll to the first invalid control on submit. |
+| `defaultErrorClass`         | `string`                                                   | `'ngx-error-message'`      | CSS class(es) applied to auto-injected error nodes. Accepts several classes separated by spaces. |
+| `messages`                  | `ErrorMessages` (`Record<string, (params) => string>`)     | `NGX_DEFAULT_ERROR_MESSAGES` | Global catalog keyed by validator `kind`; merged over the default catalog. |
+| `errorDisplay`              | `'first' \| 'all'`                                         | `'first'`                  | Render only the first error per field or every error. |
+| `errorComponent`            | `NgxErrorComponentType \| null`                            | `null`                     | Custom component replacing the built-in `<span>` error nodes. |
+| `errorLiveRegion`           | `'per-error' \| 'container'`                               | `'container'` with `errorDisplay: 'all'`, `'per-error'` with `'first'` | How several visible errors are announced to screen readers. |
+| `submitAnnouncement`        | `boolean \| ((errorCount: number) => string)`              | `true`                     | Hidden `role="status"` live region inside `<form ngxErrorForm>` announcing the number of visible errors on submit. |
+
+## Notes
+
+- `focusFirstInvalidOnSubmit` uses the controls registered through `ngxErrorControl` (DOM order) and falls back to `[aria-invalid="true"], .ng-invalid`.
+- `defaultErrorClass` only applies to the built-in error nodes, not to a custom `errorComponent`.
+- `errorLiveRegion: 'container'` renders one `role="alert"` node holding one child per message, so screen readers announce them as a block and `aria-describedby` points to a single id. It only affects the built-in error nodes; a custom component decides its own markup (see [Custom Error Component](/guides/custom-error-component/)).
+- `submitAnnouncement: false` disables the hidden submit live region. Pass a function to localize the message:
+
+```ts
+provideErrorStack({
+  submitAnnouncement: (count) =>
+    count === 1 ? 'El formulario tiene 1 error' : `El formulario tiene ${count} errores`,
+});
+```
+
+## Per-form / per-field overrides
+
+The configuration token intentionally has no `providedIn: 'root'` factory, so an injector created closer to the consumer can override it. This is useful for demos, tests or isolated widgets:
+
+```ts
+import { createEnvironmentInjector } from '@angular/core';
+import { provideErrorStack } from 'ngx-error-stack';
+
+const injector = createEnvironmentInjector(
+  [provideErrorStack({ showOn: 'immediate', errorDisplay: 'all' })],
+  parentInjector,
+);
+```
+
+On a control you can also bind the submit flag manually when there is no ancestor `ngxErrorForm`:
+
+```html
+<input [ngxErrorControl]="form.email" [submitted]="submitted()" />
+```
+
+<Aside type="note" title="errorPriority is not part of the API">
+Errors are rendered in the order returned by Signal Forms (`errors()`): validator registration order for native validators, or the schema's issue order for `validateStandardSchema()`. If you need a different order, register your validators in that order in the form schema.
+</Aside>

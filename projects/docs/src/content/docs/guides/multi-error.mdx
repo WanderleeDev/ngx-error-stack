@@ -1,0 +1,61 @@
+---
+title: Multi-error & Live Regions
+description: Render every error per field and control how screen readers announce them.
+---
+
+import { Badge, Aside } from "@astrojs/starlight/components";
+
+By default each field renders only its first error. Set `errorDisplay: 'all'` to render every error for a field:
+
+```ts
+provideErrorStack({
+  errorDisplay: 'all', // 'first' (default) | 'all'
+});
+```
+
+Errors are rendered in the order returned by Signal Forms (`errors()`): validator registration order for native validators, or the schema's issue order for `validateStandardSchema()`. With `errorDisplay: 'first'`, the first error in that order is displayed. If you need a different order, register your validators in that order in the form schema.
+
+## Live regions: container vs per-error
+
+With several messages per field, how they are announced matters. `errorLiveRegion` controls it:
+
+| Value | Behaviour |
+| ----- | --------- |
+| `'container'` | **Default with `errorDisplay: 'all'`.** One `<span role="alert" id="ngx-error-N">` holding one child `<span>` per message. Screen readers announce the group as a single block and `aria-describedby` points to one id. |
+| `'per-error'` | **Default with `errorDisplay: 'first'`.** One `role="alert"` node per message, each with its own id (`ngx-error-N`, `ngx-error-N-2`, ...). `aria-describedby` lists all ids. |
+
+```ts
+provideErrorStack({
+  errorDisplay: 'all',
+  errorLiveRegion: 'container', // default with 'all'; override to 'per-error' if needed
+});
+```
+
+<Aside type="tip" title="When to choose per-error">
+Use `'per-error'` when you want to link each individual error from your own summary or style/test them by id. Use `'container'` (the default) for a single, reliable screen-reader announcement.
+</Aside>
+
+## With a custom error component
+
+When you register `errorComponent`, the component contract decides how multiple errors are rendered:
+
+- **Per-error contract** (`message` + `errorId` inputs): one component instance per visible error.
+- **Batch contract** (`messages` + `errorIds` + `errorId` inputs): one single instance receiving every visible message.
+
+`errorLiveRegion` only applies to the built-in error nodes. See [Custom Error Component](/guides/custom-error-component/) for both contracts.
+
+## Submit announcement
+
+On submit, `ngxErrorForm` injects a hidden polite live region (`role="status"`, `aria-live="polite"`) inside the form and announces how many errors are visible:
+
+```ts
+provideErrorStack({
+  submitAnnouncement: true, // default: "The form has N errors"
+  // or customize / localize:
+  // submitAnnouncement: (count) => `${count} campos requieren atención`,
+  // or disable:
+  // submitAnnouncement: false,
+});
+```
+
+The announcement is cleared on `resetSubmission()` / native form reset.

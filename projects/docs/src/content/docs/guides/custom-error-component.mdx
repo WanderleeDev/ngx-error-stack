@@ -1,0 +1,110 @@
+---
+title: Custom Error Component
+description: Replace the built-in error span with your own Angular component, in per-error or batch mode.
+---
+
+import { Badge, Aside } from "@astrojs/starlight/components";
+
+You can replace the built-in `<span role="alert">` with your own component without losing any library behaviour (`showOn`, message resolution, `aria-invalid` / `aria-describedby` on the control, focus on the first invalid control and cleanup).
+
+## Per-error contract
+
+**1. Implement `NgxErrorComponentContract`:**
+
+```ts
+import { Component, input } from '@angular/core';
+import { NgxErrorComponentContract } from 'ngx-error-stack';
+
+@Component({
+  selector: 'app-bubble-error',
+  template: `<p class="bubble" [id]="errorId()" role="alert">{{ message() }}</p>`,
+})
+export class BubbleErrorComponent implements NgxErrorComponentContract {
+  readonly message = input.required<string>();
+  readonly errorId = input.required<string>();
+}
+```
+
+**2. Register it in `provideErrorStack()`:**
+
+```ts
+provideErrorStack({
+  showOn: 'touched-or-submit',
+  errorComponent: BubbleErrorComponent,
+});
+```
+
+**3. Keep using `[ngxErrorControl]` as usual.** With `errorDisplay: 'all'`, one instance is rendered per visible error.
+
+<Aside type="danger" title="You own the accessibility markup">
+Your component **must** render an element with `[id]="errorId()"` and `role="alert"` so `aria-describedby` resolves and assistive technologies announce the error. The library never modifies your template — it only passes the inputs and wires the host control's ARIA. Both contracts document this requirement in their JSDoc.
+</Aside>
+
+- `defaultErrorClass` applies only to the built-in `<span>`; style your component with your own classes.
+- The library still owns the ARIA on the control (`aria-invalid` and `aria-describedby`, preserving your tokens), `showOn`, message resolution and focus management.
+
+## Batch mode: one component for all errors
+
+If you prefer a single instance that receives every visible message (the custom-component counterpart of `errorLiveRegion: 'container'`), implement `NgxErrorComponentBatchContract` instead — declare a `messages` input and the library switches to batch mode automatically:
+
+```ts
+import { Component, input } from '@angular/core';
+import { NgxErrorComponentBatchContract } from 'ngx-error-stack';
+
+@Component({
+  selector: 'app-error-list',
+  template: `
+    <ul class="error-list" [id]="errorId()" role="alert">
+      @for (message of messages(); track $index) {
+        <li [id]="errorIds()[$index]">{{ message }}</li>
+      }
+    </ul>
+  `,
+})
+export class ErrorListComponent implements NgxErrorComponentBatchContract {
+  readonly errorId = input.required<string>();
+  readonly errorIds = input.required<readonly string[]>();
+  readonly messages = input.required<readonly string[]>();
+}
+```
+
+```ts
+provideErrorStack({
+  errorDisplay: 'all',
+  errorComponent: ErrorListComponent,
+});
+```
+
+How batch mode behaves:
+
+- **One instance** is rendered no matter how many errors are visible; `messages()` holds every message in Signal Forms order and is updated on each change. The instance is destroyed when the last error hides.
+- **Ids are unique and never collide:** `errorId()` is the container id (e.g. `ngx-error-7`) and goes to `aria-describedby`; `errorIds()` holds one id per message with a 1-based suffix (`ngx-error-7-1`, `ngx-error-7-2`, ...) and matches what `visibleErrors()` exposes.
+- **The component must render `[id]="errorId()"` and `role="alert"` on its container.** Without `role="alert"` the messages are still associated via `aria-describedby`, but they are not announced as a live region when they appear.
+- The mode is detected from the component (`reflectComponentType` checks for a `messages` input); no configuration is needed. `errorLiveRegion` only applies to the built-in error nodes.
+
+## Styling the batch example
+
+Because the component is yours, you can make it look completely different from the default spans — a card with a counter, an icon, badges, anything:
+
+```ts
+@Component({
+  selector: 'app-error-list',
+  template: `
+    <div class="batch-errors" [id]="errorId()" role="alert">
+      <span class="batch-errors-count" aria-hidden="true">{{ messages().length }}</span>
+      <ul>
+        @for (message of messages(); track $index) {
+          <li [id]="errorIds()[$index]">{{ message }}</li>
+        }
+      </ul>
+    </div>
+  `,
+})
+export class ErrorCardComponent implements NgxErrorComponentBatchContract {
+  readonly errorId = input.required<string>();
+  readonly errorIds = input.required<readonly string[]>();
+  readonly messages = input.required<readonly string[]>();
+}
+```
+
+The live demo uses exactly this pattern (a card with a `custom · batch` badge and counter).

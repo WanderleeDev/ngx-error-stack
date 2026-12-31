@@ -1,0 +1,40 @@
+---
+title: AI Agent Integration
+description: Use the generated SKILL.md to make AI coding agents follow ngx-error-stack conventions.
+---
+
+import { Badge, FileTree, Aside } from "@astrojs/starlight/components";
+
+`ng add ngx-error-stack` generates a structured **AI Agent Skill** so assistants like Cursor, Claude Code, Windsurf, Gemini CLI or Copilot write correct Signal Forms error handling on the first try.
+
+## Generated structure
+
+<FileTree>
+- .agents/
+  - skills/
+    - ngx-error-stack/
+      - SKILL.md
+</FileTree>
+
+## What the skill covers
+
+- `provideErrorStack()` configuration and all options (`showOn`, `errorDisplay`, `errorLiveRegion`, `submitAnnouncement`, `messages`, `errorComponent`).
+- The zero-HTML `ngxErrorControl` pattern and when to bind the field explicitly.
+- Accessibility rules: never hand-write ARIA on the control; `role="alert"` + `[id]="errorId()"` are mandatory in custom components.
+- Multi-error guidance: `errorDisplay: 'all'` uses a container live region by default.
+- Batch mode for custom components (`NgxErrorComponentBatchContract`).
+- i18n strategies (`$localize` and runtime translators).
+- `visibleErrors()` for custom summaries.
+
+<Aside type="note" title="Idempotent generation">
+Running `ng add` again does not overwrite an existing configuration. If the skill file is missing, run `ng add ngx-error-stack` again or copy the template from the library repository.
+</Aside>
+
+## Tips for agents
+
+When asking an agent to add validation errors to a form, mention:
+
+- The Angular version (21.2+ or 22) and that the project uses Signal Forms (`@angular/forms/signals`).
+- Whether errors should be shown on submit, touch or immediately.
+- Whether all errors per field should be rendered (`errorDisplay: 'all'`).
+- If a custom error UI is required, which contract it should implement (per-error or batch).

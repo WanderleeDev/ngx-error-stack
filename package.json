@@ -13,7 +13,11 @@
     "test:demo": "npm run build:lib && ng test demo --watch=false",
     "test:schematics": "npm run build && node --test tools/schematics.test.mjs",
     "test:all": "npm test && npm run test:schematics && npm run test:demo",
-    "pack": "npm run build && npm pack ./dist/ngx-error-stack"
+    "pack": "npm run build && npm pack ./dist/ngx-error-stack",
+    "docs:install": "npm --prefix projects/docs install",
+    "docs:dev": "npm --prefix projects/docs run dev",
+    "docs:build": "npm --prefix projects/docs run build",
+    "docs:preview": "npm --prefix projects/docs run preview"
   },
   "private": true,
   "packageManager": "npm@11.19.1",

@@ -1,0 +1,68 @@
+---
+title: Accessibility
+description: The complete accessibility contract of <Badge text="ngx-error-stack" class="badge-angular" />.
+---
+
+import { Badge, Aside } from "@astrojs/starlight/components";
+
+The library is headless, but it owns the ARIA wiring on your controls. Here is exactly what it does.
+
+## Error nodes
+
+- Error nodes have `role="alert"` (an assertive live region).
+- With `errorDisplay: 'all'`, the messages are wrapped by default in a single `role="alert"` container (announced as one block, `aria-describedby` points to one id). Set `errorLiveRegion: 'per-error'` to keep one `role="alert"` node per message with its own id.
+- With a custom `errorComponent`, **you** must render `[id]="errorId()"` and `role="alert"` on the element containing the message (or on the batch container). Without `role="alert"` the message is still associated via `aria-describedby`, but it is not announced when it appears.
+
+## Control attributes
+
+- `ngxErrorControl` sets `aria-invalid="true"` and adds its error node id(s) to `aria-describedby` while errors are visible, then removes only its own ids.
+- Existing tokens and dynamic `[attr.aria-describedby]` / `[attr.aria-invalid]` bindings are preserved. The library re-applies its attributes after every render so app bindings cannot drop the error ids while they are visible.
+- Fields with a `required` validator get `aria-required="true"` while the field is required (the attribute is restored or removed only when the library owns it).
+
+## Group controls (radios / checkboxes)
+
+When native `<input type="radio">` or `<input type="checkbox">` controls carrying `ngxErrorControl` live inside a group container (`<fieldset>`, `[role="radiogroup"]` or `[role="group"]`):
+
+- The **group** owns the ARIA and the error node: `aria-invalid` and `aria-describedby` are set on the group element, and a single error node is injected after it.
+- The other controls in the group stay passive (no duplicate messages, no per-radio ARIA).
+- The `<legend>` is used as the label in `visibleErrors()`.
+- Submit focuses the first focusable control inside the group.
+- Controls outside a group container keep the regular per-control behaviour.
+
+```html
+<fieldset>
+  <legend>Plan</legend>
+  <label><input type="radio" value="basic" [formField]="form.plan" ngxErrorControl /> Basic</label>
+  <label><input type="radio" value="pro" [formField]="form.plan" ngxErrorControl /> Pro</label>
+</fieldset>
+```
+
+## Focus and submit
+
+- `ngxErrorForm` prevents the native form submission (page reload) by default, including on plain `<form ngxErrorForm>` elements without `[formRoot]`. Use `[preventDefault]="false"` to keep the native submit.
+- On submit it focuses and scrolls to the first invalid control, skipping non-focusable controls and falling back to focusable descendants.
+- Scrolling uses `behavior: 'auto'`, so the animation (and `prefers-reduced-motion` handling) is decided by your CSS `scroll-behavior`, not by the library.
+- `ngxErrorForm` clears the submitted state automatically on the native `reset` event; call `errForm.resetSubmission()` when resetting programmatically.
+- On submit, `ngxErrorForm` announces the number of visible errors through a hidden polite live region (`role="status"`, `aria-live="polite"`, `aria-atomic="true"`), so screen-reader users get form-level feedback even when focus moves. Customize with `submitAnnouncement: (count) => '...'` or disable with `submitAnnouncement: false`.
+
+## Labels
+
+`visibleErrors()` resolves each control's label from:
+
+1. `aria-label`
+2. `aria-labelledby`
+3. `<label for="...">`
+4. wrapping `<label>`
+5. `<legend>` for a `<fieldset>` group
+
+## Checklist for custom components
+
+- [ ] `[id]="errorId()"` on the element that contains the message (or on the batch container).
+- [ ] `role="alert"` on that same element.
+- [ ] Each message element gets `[id]="errorIds()[$index]"` in batch mode.
+- [ ] Decorative icons/badges use `aria-hidden="true"`.
+- [ ] No hard-coded `role="alert"` on every sibling when you use the per-error contract with `errorDisplay: 'all'` — prefer the batch contract so screen readers announce one block.
+
+<Aside type="note" title="Need warnings?">
+`ngx-error-stack` only models validation errors. Warnings with `role="status"` are not part of v1.0.0.
+</Aside>

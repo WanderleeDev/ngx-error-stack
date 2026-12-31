@@ -1,0 +1,81 @@
+---
+title: Common Errors
+description: Troubleshooting the most common problems when using ngx-error-stack.
+---
+
+import { Badge, Aside } from "@astrojs/starlight/components";
+
+## `ng add` rejects the project
+
+**Cause:** Angular version is below 21.2, so Signal Forms (or `FormRoot` / `submission`) is not available.
+
+**Fix:** upgrade to Angular 21.2+ or 22.x. The schematic aborts with a clear message instead of installing a broken configuration.
+
+## NG8022: Setting the `name` attribute is not allowed on nodes using `[formField]`
+
+**Cause:** Angular Signal Forms manages the input's name itself; you added `name="..."` on an input that also has `[formField]`.
+
+**Fix:** remove `name` from inputs using `[formField]`. This also applies to radios:
+
+```html
+<input type="radio" value="basic" [formField]="form.plan" ngxErrorControl />
+```
+
+## No errors are rendered
+
+Checklist:
+
+1. The input has `ngxErrorControl` and either `[formField]` or `[ngxErrorControl]="form.field"`.
+2. The field is actually invalid for the current `showOn` strategy. With the default `touched-or-submit`, errors appear after the field is touched or the form is submitted.
+3. The form has `ngxErrorForm` (or the control receives `[submitted]`) if you rely on submit.
+4. You did not register a custom `errorComponent` that fails to render `errorId()` / `message()`.
+
+## `aria-describedby` points to a missing id
+
+**Cause:** a custom `errorComponent` did not render an element with `[id]="errorId()"`, or it rendered the id on a different element than the message container.
+
+**Fix:** bind `[id]="errorId()"` on the element that contains the message (or the batch container) and add `role="alert"`. In batch mode, bind `[id]="errorIds()[$index]"` on each message element.
+
+## A custom component is not announced by screen readers
+
+**Cause:** the component template has no `role="alert"` (or `aria-live`) on the message element.
+
+**Fix:** add `role="alert"` to the element with `[id]="errorId()"`. The library never injects the role into your template; without it the message is still associated via `aria-describedby` but not announced when it appears.
+
+## Multiple errors show several alerts at once
+
+**Cause:** `errorDisplay: 'all'` with `errorLiveRegion: 'per-error'`, or a per-error custom component with several messages.
+
+**Fix:** use the default container (`errorLiveRegion: 'container'`, default with `errorDisplay: 'all'`) or switch your custom component to the batch contract (`NgxErrorComponentBatchContract`) so screen readers announce one block.
+
+## Errors appear in an unexpected order
+
+**Cause:** the order comes from Signal Forms: validator registration order for native validators, or the schema's issue order for `validateStandardSchema()`.
+
+**Fix:** register validators in the order you want them displayed. The library does not reorder errors and has no `errorPriority` option.
+
+## `ngxErrorForm` blocks my native submit
+
+**Cause:** `preventDefault` is `true` by default, even on plain `<form ngxErrorForm>` elements without `[formRoot]`.
+
+**Fix:** set `[preventDefault]="false"` if you want the native submit to proceed.
+
+## Submitted state stays after a programmatic reset
+
+**Cause:** `resetSubmission()` is only called automatically on the native `reset` event.
+
+**Fix:** call `errForm.resetSubmission()` after `form.reset()`.
+
+## Radio group shows duplicated errors or per-radio ARIA
+
+**Cause:** the radios are not inside a group container (`<fieldset>`, `[role="radiogroup"]` or `[role="group"]`).
+
+**Fix:** wrap the radios in a `<fieldset>` with a `<legend>` (or use a role group). The group then owns the single error node and the ARIA attributes, and the other radios stay passive.
+
+## Custom component does not update or stays visible
+
+Check that inputs are declared with `input.required` (or `input`) and that the component is standalone-compatible. The library updates `message`/`errorId` (per-error) or `messages`/`errorIds`/`errorId` (batch) on every change and destroys the instance when no errors are visible.
+
+<Aside type="note" title="Still stuck?">
+Open an issue with a minimal reproduction at [github.com/WanderleeDev/ngx-error-stack/issues](https://github.com/WanderleeDev/ngx-error-stack/issues).
+</Aside>

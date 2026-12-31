@@ -1,0 +1,138 @@
+---
+title: Referencia API
+description: Referencia completa de los exports, directivas, configuración y tipos de ngx-error-stack.
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+<Badge text="ngx-error-stack" class="badge-angular" /> exporta todo desde el entry point principal (que re-exporta `ngx-error-stack/core`).
+
+## Resumen de exports
+
+| Export | Tipo | Descripción |
+| ------ | ---- | ----------- |
+| `provideErrorStack(config?)` | función | Registra `NGX_ERROR_STACK_CONFIG` y `ErrorResolverService`. |
+| `NGX_ERROR_STACK_CONFIG` | `InjectionToken` | Token de la configuración resuelta. |
+| `DEFAULT_ERROR_STACK_CONFIG` | const | Configuración resuelta por defecto. |
+| `injectErrorStackConfig()` | función | Lee la configuración, con fallback a los defaults. |
+| `ErrorResolverService` | servicio | `resolve(error)` y `resolveAll(errors)`. |
+| `NgxErrorFormDirective` (`ngxErrorForm`) | directiva | Estado de submit, auto-foco, anuncio de submit, `visibleErrors()`. |
+| `NgxErrorControlDirective` (`ngxErrorControl`) | directiva | Inyección del nodo de error + cableado ARIA. |
+| `NGX_DEFAULT_ERROR_MESSAGES` | const | Catálogo default de mensajes. |
+| `NgxErrorComponentContract` | interface | Contrato por-error para componente custom. |
+| `NgxErrorComponentBatchContract` | interface | Contrato batch para componente custom. |
+| `NgxErrorComponentType` | type | `Type<NgxErrorComponentContract> \| Type<NgxErrorComponentBatchContract>`. |
+| `NgxErrorDomController`, `nextNgxErrorId` | clase / función | Controlador DOM/ARIA agnóstico y generador de ids. |
+| `resolveControlLabel`, `findFocusableElement`, `isFocusedWithin`, `NGX_FOCUSABLE_SELECTOR` | utils | Resolución de label y helpers de foco. |
+| `isGroupControl`, `resolveGroupOwner`, `isPassiveGroupControl` | utils | Helpers de pertenencia de grupos radio/checkbox. |
+| `toFieldState`, `shouldDisplayError` | funciones | Normalización de estado de campo y estrategia de visibilidad. |
+
+## `provideErrorStack(config?: ErrorStackConfig)`
+
+Ver [Configuración](/es/guides/configuration/) para todas las opciones y defaults. Devuelve `EnvironmentProviders`.
+
+## `ErrorStackConfig`
+
+```ts
+interface ErrorStackConfig {
+  showOn?: ErrorDisplayStrategy; // default: 'touched-or-submit'
+  focusFirstInvalidOnSubmit?: boolean; // default: true
+  defaultErrorClass?: string; // default: 'ngx-error-message'
+  messages?: ErrorMessages; // se fusiona sobre NGX_DEFAULT_ERROR_MESSAGES
+  errorDisplay?: ErrorDisplayMode; // 'first' (default) | 'all'
+  errorComponent?: NgxErrorComponentType | null; // default: null
+  errorLiveRegion?: 'per-error' | 'container'; // default: 'container' con 'all', 'per-error' con 'first'
+  submitAnnouncement?: boolean | ((errorCount: number) => string); // default: true
+}
+```
+
+## `NgxErrorFormDirective` — `ngxErrorForm`
+
+Selector: `form[ngxErrorForm]` · `exportAs: 'ngxErrorForm'`
+
+| Miembro | Tipo | Descripción |
+| ------- | ---- | ----------- |
+| `submitted` | `WritableSignal<boolean>` | Si el formulario fue enviado desde el último reset. |
+| `visibleErrors` | `Signal<readonly ErrorSummaryItem[]>` | Todos los errores visibles actualmente en orden DOM. |
+| `hasErrors` | `Signal<boolean>` | `visibleErrors().length > 0`. |
+| `preventDefault` | `InputSignal<boolean>` | Previene el submit nativo (default `true`). |
+| `onSubmit(event?)` | método | Marca `submitted`, enfoca el primer control inválido y anuncia el conteo de errores. |
+| `resetSubmission()` | método | Limpia el estado de submit y el anuncio. |
+
+Los eventos nativos `submit` y `reset` se manejan automáticamente con host listeners.
+
+## `NgxErrorControlDirective` — `ngxErrorControl`
+
+Selector: `[ngxErrorControl]` · `exportAs: 'ngxErrorControl'`
+
+| Input | Tipo | Descripción |
+| ----- | ---- | ----------- |
+| `ngxErrorControl` | `FieldLike \| '' \| undefined` | Campo explícito (`loginForm.email` o `loginForm.email()`). Si se omite, se lee desde `[formField]` en el mismo elemento. |
+| `submitted` | `boolean \| undefined` | Flag de submit opcional; cae a la directiva `ngxErrorForm` ancestra. |
+
+## `ErrorSummaryItem`
+
+```ts
+interface ErrorSummaryItem {
+  readonly errorId: string;
+  readonly controlId: string | null;
+  readonly kind: string;
+  readonly message: string;
+  readonly label: string | null;
+  focus(): void;
+}
+```
+
+## Contratos de componentes custom
+
+### `NgxErrorComponentContract` (por-error)
+
+```ts
+interface NgxErrorComponentContract {
+  readonly message: InputSignal<string>;
+  readonly errorId: InputSignal<string>;
+}
+```
+
+El componente **debe** enlazar `[id]="errorId()"` y `role="alert"` en el elemento que contiene el mensaje.
+
+### `NgxErrorComponentBatchContract` (batch)
+
+```ts
+interface NgxErrorComponentBatchContract {
+  readonly errorId: InputSignal<string>; // id del contenedor → aria-describedby
+  readonly errorIds: InputSignal<readonly string[]>; // ngx-error-7-1, ngx-error-7-2, ...
+  readonly messages: InputSignal<readonly string[]>; // todos los mensajes visibles
+}
+```
+
+El componente **debe** enlazar `[id]="errorId()"` y `role="alert"` en el contenedor y **debería** enlazar `[id]="errorIds()[$index]"` en cada elemento de mensaje. Declarar un input `messages` cambia automáticamente a modo batch.
+
+## Tipos
+
+```ts
+type ErrorDisplayStrategy = 'touched' | 'dirty' | 'touched-or-submit' | 'submit' | 'immediate';
+type ErrorDisplayMode = 'first' | 'all';
+type ErrorMessageFn<T = Record<string, any>> = (params: T) => string;
+type ErrorMessages = Record<string, ErrorMessageFn>;
+type FieldLike = FieldStateLike | (() => FieldStateLike);
+type NgxErrorComponentType =
+  | Type<NgxErrorComponentContract>
+  | Type<NgxErrorComponentBatchContract>;
+
+interface SignalValidationError {
+  readonly kind: string;
+  readonly message?: string;
+  readonly issue?: StandardSchemaIssueLike;
+}
+
+interface ResolvedError {
+  readonly error: SignalValidationError;
+  readonly kind: string;
+  readonly message: string;
+}
+```
+
+## Catálogo default
+
+`NGX_DEFAULT_ERROR_MESSAGES` contiene `required`, `email`, `minLength`, `maxLength`, `min`, `max`, `pattern` y `parse`. Ver [Mensajes e i18n](/es/guides/messages-i18n/).

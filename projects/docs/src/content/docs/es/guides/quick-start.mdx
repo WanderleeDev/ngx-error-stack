@@ -1,0 +1,99 @@
+---
+title: Inicio Rápido
+description: Configura <Badge text="ngx-error-stack" class="badge-angular" /> en Angular 21.2+ en menos de un minuto.
+---
+
+import { Badge, LinkCard, CardGrid, Aside, Code } from "@astrojs/starlight/components";
+
+La forma más rápida de añadir errores de validación accesibles a una aplicación Angular con Signal Forms.
+
+## 1. Instalar
+
+Ejecuta el siguiente comando para instalar la librería y automatizar la configuración inicial:
+
+```bash
+ng add ngx-error-stack
+```
+
+El schematic pregunta una opción (o pásala como flag):
+
+| Opción   | Valores                                                        | Default             | Descripción                                  |
+| -------- | -------------------------------------------------------------- | ------------------- | -------------------------------------------- |
+| `showOn` | `touched`, `dirty`, `touched-or-submit`, `submit`, `immediate` | `touched-or-submit` | Cuándo se hacen visibles los errores.        |
+
+```bash
+ng add ngx-error-stack --showOn=submit
+```
+
+<Aside type="tip" title="¿Qué hace ng add?">
+Añade `provideErrorStack(...)` a los `providers` de cada `app.config.ts` del workspace (idempotente: ejecutarlo de nuevo deja intacta una configuración existente) y genera `.agents/skills/ngx-error-stack/SKILL.md` para agentes de IA. Aborta con un mensaje claro en Angular menor que 21.2.
+</Aside>
+
+<Aside type="note" title="Instalación manual">
+```bash
+npm install ngx-error-stack
+```
+Después añade `provideErrorStack()` a tu `app.config.ts` manualmente. Ver [Configuración](/es/guides/configuration/).
+</Aside>
+
+## 2. Crea el Signal Form
+
+```ts
+import { Component, signal } from '@angular/core';
+import { FormField, FormRoot, email, form, minLength, required } from '@angular/forms/signals';
+import { NgxErrorControlDirective, NgxErrorFormDirective } from 'ngx-error-stack';
+
+@Component({
+  selector: 'app-login',
+  imports: [FormRoot, FormField, NgxErrorFormDirective, NgxErrorControlDirective],
+  template: `
+    <form [formRoot]="loginForm" ngxErrorForm #errForm="ngxErrorForm">
+      <label for="email">Email</label>
+      <input id="email" type="email" [formField]="loginForm.email" ngxErrorControl />
+
+      <label for="password">Contraseña</label>
+      <input id="password" type="password" [formField]="loginForm.password" ngxErrorControl />
+
+      <button type="submit">Entrar</button>
+    </form>
+  `,
+})
+export class LoginComponent {
+  readonly model = signal({ email: '', password: '' });
+  readonly loginForm = form(
+    this.model,
+    (path) => {
+      required(path.email);
+      email(path.email);
+      required(path.password);
+      minLength(path.password, 8);
+    },
+    { submission: { action: async () => undefined } },
+  );
+}
+```
+
+## 3. Añade la directiva de error
+
+```html
+<input [formField]="loginForm.email" ngxErrorControl />
+```
+
+Listo. La directiva lee el campo desde `[formField]`, inyecta un `<span role="alert">` por error visible justo después del input, aplica `defaultErrorClass` y activa/desactiva `aria-invalid` y `aria-describedby` (preservando los tokens que ya tuvieras).
+
+<Aside type="tip" title="¿Prefieres binding explícito?">
+Si el elemento no tiene `[formField]`, pasa el campo explícitamente y conecta el estado de submit:
+
+```html
+<input [ngxErrorControl]="loginForm.email" [submitted]="errForm.submitted()" />
+```
+</Aside>
+
+## Siguientes pasos
+
+<CardGrid>
+  <LinkCard title="Primeros Pasos" href="/es/guides/getting-started/" description="Cómo funciona la librería y qué configura ng add." />
+  <LinkCard title="Configuración" href="/es/guides/configuration/" description="Todas las opciones de provideErrorStack()." />
+  <LinkCard title="Multi-error y live regions" href="/es/guides/multi-error/" description="Muestra todos los errores y controla cómo los anuncia el lector de pantalla." />
+  <LinkCard title="Accesibilidad" href="/es/guides/accessibility/" description="El contrato completo de a11y." />
+</CardGrid>

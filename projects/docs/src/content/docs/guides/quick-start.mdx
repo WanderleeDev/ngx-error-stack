@@ -1,0 +1,99 @@
+---
+title: Quick Start
+description: Get up and running with <Badge text="ngx-error-stack" class="badge-angular" /> in Angular 21.2+ in less than a minute.
+---
+
+import { Badge, LinkCard, CardGrid, Aside, Code } from "@astrojs/starlight/components";
+
+The fastest way to add accessible validation errors to an Angular Signal Forms application.
+
+## 1. Install
+
+Run the following command to install the library and automate the initial configuration:
+
+```bash
+ng add ngx-error-stack
+```
+
+The schematic asks for one option (or pass it as a flag):
+
+| Option   | Values                                                         | Default             | Description                            |
+| -------- | -------------------------------------------------------------- | ------------------- | -------------------------------------- |
+| `showOn` | `touched`, `dirty`, `touched-or-submit`, `submit`, `immediate` | `touched-or-submit` | When validation errors become visible. |
+
+```bash
+ng add ngx-error-stack --showOn=submit
+```
+
+<Aside type="tip" title="What does ng add do?">
+It adds `provideErrorStack(...)` to the `providers` of every `app.config.ts` in the workspace (idempotent: running it again leaves an existing configuration untouched) and generates `.agents/skills/ngx-error-stack/SKILL.md` for AI coding agents. It aborts with a clear message on Angular versions below 21.2.
+</Aside>
+
+<Aside type="note" title="Manual installation">
+```bash
+npm install ngx-error-stack
+```
+Then add `provideErrorStack()` to your `app.config.ts` manually. See [Configuration](/guides/configuration/).
+</Aside>
+
+## 2. Create the Signal Form
+
+```ts
+import { Component, signal } from '@angular/core';
+import { FormField, FormRoot, email, form, minLength, required } from '@angular/forms/signals';
+import { NgxErrorControlDirective, NgxErrorFormDirective } from 'ngx-error-stack';
+
+@Component({
+  selector: 'app-login',
+  imports: [FormRoot, FormField, NgxErrorFormDirective, NgxErrorControlDirective],
+  template: `
+    <form [formRoot]="loginForm" ngxErrorForm #errForm="ngxErrorForm">
+      <label for="email">Email</label>
+      <input id="email" type="email" [formField]="loginForm.email" ngxErrorControl />
+
+      <label for="password">Password</label>
+      <input id="password" type="password" [formField]="loginForm.password" ngxErrorControl />
+
+      <button type="submit">Sign in</button>
+    </form>
+  `,
+})
+export class LoginComponent {
+  readonly model = signal({ email: '', password: '' });
+  readonly loginForm = form(
+    this.model,
+    (path) => {
+      required(path.email);
+      email(path.email);
+      required(path.password);
+      minLength(path.password, 8);
+    },
+    { submission: { action: async () => undefined } },
+  );
+}
+```
+
+## 3. Add the error directive
+
+```html
+<input [formField]="loginForm.email" ngxErrorControl />
+```
+
+That's it. The directive reads the field from `[formField]`, injects one `<span role="alert">` per visible error right after the input, applies `defaultErrorClass`, and toggles `aria-invalid` and `aria-describedby` (preserving any tokens you already had).
+
+<Aside type="tip" title="Prefer explicit binding?">
+When there is no `[formField]` on the element, pass the field explicitly and connect the submit state:
+
+```html
+<input [ngxErrorControl]="loginForm.email" [submitted]="errForm.submitted()" />
+```
+</Aside>
+
+## Next Steps
+
+<CardGrid>
+  <LinkCard title="Getting Started" href="/guides/getting-started/" description="How the library works and what ng add sets up." />
+  <LinkCard title="Configuration" href="/guides/configuration/" description="Every option of provideErrorStack()." />
+  <LinkCard title="Multi-error & Live Regions" href="/guides/multi-error/" description="Show every error and control how screen readers announce them." />
+  <LinkCard title="Accessibility" href="/guides/accessibility/" description="The full a11y contract." />
+</CardGrid>

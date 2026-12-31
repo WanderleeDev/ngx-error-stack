@@ -1,0 +1,60 @@
+---
+title: ngx-error-stack
+description: Zero-boilerplate, accessible, signal-first validation error engine for Angular Signal Forms.
+template: splash
+hero:
+  tagline: Zero-boilerplate, accessible, signal-first validation error engine for Angular Signal Forms. Configured in one ng add.
+  image:
+    file: ../../assets/banner-logo.png
+  actions:
+    - text: Quick Start
+      link: /guides/quick-start/
+      icon: right-arrow
+    - text: API Reference
+      link: /reference/api/
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+## Features
+
+<CardGrid stagger>
+	<Card title="Signal-first & zoneless" icon="puzzle">
+		Built exclusively on `@angular/forms/signals` for Angular 21.2+ and 22. No `NgModule`, no legacy forms, no Zone.js.
+	</Card>
+	<Card title="100% headless" icon="approve-check-circle">
+		No CSS is imposed. You own the DOM and the classes; the library only injects error nodes and wires ARIA.
+	</Card>
+	<Card title="Accessible by default" icon="accessibility">
+		`role="alert"`, `aria-invalid`, `aria-describedby`, `aria-required`, radio group support, focus on the first invalid control and a submit announcement.
+	</Card>
+	<Card title="Multi-error" icon="list">
+		Show the first error per field or all of them with `errorDisplay: 'all'`, announced as one container live region by default.
+	</Card>
+	<Card title="Custom error components" icon="pencil">
+		Replace the built-in span with your own component: per-error or batch mode (one instance for all messages) detected automatically.
+	</Card>
+	<Card title="Message catalog + i18n" icon="translate">
+		A default catalog is merged with your overrides. Translate with `@angular/localize` or any runtime i18n library.
+	</Card>
+	<Card title="Bring your own summary" icon="document">
+		`visibleErrors()` exposes every visible error (`errorId`, `controlId`, `kind`, `message`, `label`, `focus()`) so you render the summary you want.
+	</Card>
+	<Card title="AI Agent Skill" icon="open-book">
+		`ng add` configures `app.config.ts` and generates `.agents/skills/ngx-error-stack/SKILL.md` for Cursor, Claude Code, Windsurf and Gemini CLI.
+	</Card>
+</CardGrid>
+
+## Install now
+
+```bash
+ng add ngx-error-stack
+```
+
+<CardGrid>
+	<LinkCard title="Quick Start" href="/guides/quick-start/" description="Up and running with validation errors in under a minute." />
+	<LinkCard title="Accessibility" href="/guides/accessibility/" description="Every ARIA attribute, live region and focus behaviour explained." />
+	<LinkCard title="Custom Error Component" href="/guides/custom-error-component/" description="Per-error and batch contracts for your own error UI." />
+	<LinkCard title="API Reference" href="/reference/api/" description="Every export, config option and type." />
+</CardGrid>

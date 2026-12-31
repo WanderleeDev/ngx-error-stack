@@ -1,0 +1,94 @@
+---
+title: Getting Started
+description: Deep dive into how <Badge text="ngx-error-stack" class="badge-angular" /> works and how to set it up in Angular 21.2+.
+---
+
+import { Aside, Code, FileTree, Badge, LinkCard, CardGrid } from "@astrojs/starlight/components";
+
+<div style="display: flex; justify-content: center; margin-bottom: 2rem;">
+  <img
+    src="/banner.png"
+    alt="ngx-error-stack banner"
+    style="border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);"
+  />
+</div>
+
+`ngx-error-stack` is the validation companion of the `ngx-*-stack` family. It is built exclusively on top of `@angular/forms/signals` for **Angular 21.2+ and 22**, works without Zone.js, ships no CSS, and takes care of the accessibility wiring for you.
+
+## Requirements
+
+| Requirement | Supported |
+| ----------- | --------- |
+| Angular     | 21.2.x (Signal Forms experimental) and 22.x (stable) |
+| Angular ≤ 21.1 | Not supported — `FormRoot` / `submission` are not available |
+| Zone.js     | Not required (zoneless-first) |
+| Styling     | None imposed — 100% headless |
+
+`ngx-error-stack` depends only on the surface of `FieldState` (`invalid`, `touched`, `dirty`, `errors`, `required`) and `ValidationError` (`kind`, `message`, optional `issue` for Standard Schema errors).
+
+## Entry points
+
+| Entry point | Contents |
+| ----------- | -------- |
+| `ngx-error-stack` | Signal Forms directives + shared configuration, resolver, form directive and ARIA controller |
+| `ngx-error-stack/core` | Framework-agnostic pieces (`provideErrorStack`, `ErrorResolverService`, `ngxErrorForm`, `NgxErrorDomController`, utilities) |
+
+The primary entry point re-exports `ngx-error-stack/core`, so applications normally import everything from `ngx-error-stack`.
+
+## What does `ng add` do?
+
+1. **Configures `app.config.ts`**: adds `provideErrorStack({ showOn })` to the `providers` array of every `app.config.ts` in the workspace. Running it again is idempotent — an existing configuration is left untouched.
+2. **Generates the AI Agent Skill**: creates `.agents/skills/ngx-error-stack/SKILL.md` so AI agents follow the library conventions (ARIA, i18n, multi-error, custom components).
+3. **Validates the Angular version**: aborts with a clear message when Angular is below 21.2.
+
+<FileTree>
+- .agents/
+  - skills/
+    - ngx-error-stack/
+      - SKILL.md
+- src/
+  - app/
+    - app.config.ts
+</FileTree>
+
+## Mental model
+
+The library has three moving pieces:
+
+1. **Configuration** — `provideErrorStack()` registers the resolved config in the `NGX_ERROR_STACK_CONFIG` token (showOn, messages, errorDisplay, live region, custom component, submit announcement).
+2. **Form directive** — `ngxErrorForm` tracks the submit state, focuses the first invalid control, announces the error count and exposes `visibleErrors()`.
+3. **Control directive** — `ngxErrorControl` reads the field state, resolves messages, injects the error node(s) and wires ARIA on the control.
+
+```html
+<form [formRoot]="loginForm" ngxErrorForm #errForm="ngxErrorForm">
+  <input id="email" [formField]="loginForm.email" ngxErrorControl />
+  <button type="submit">Sign in</button>
+</form>
+```
+
+No `@if` blocks, no manual `aria-describedby`, no manual focus management.
+
+## Display strategies
+
+`showOn` controls when an error becomes visible:
+
+| Strategy            | Error is visible when…                                                     |
+| ------------------- | -------------------------------------------------------------------------- |
+| `immediate`         | the field is invalid.                                                      |
+| `touched`           | the field is invalid and touched.                                          |
+| `dirty`             | the field is invalid and dirty.                                            |
+| `submit`            | the field is invalid and the form was submitted.                           |
+| `touched-or-submit` | the field is invalid and (touched or the form was submitted). **Default.** |
+
+<Aside type="tip" title="Resetting a form programmatically">
+`ngxErrorForm` clears the submitted state automatically on the native `reset` event. When you reset programmatically (`form.reset()`), call `errForm.resetSubmission()`.
+</Aside>
+
+## Next Steps
+
+<CardGrid>
+  <LinkCard title="Configuration" href="/guides/configuration/" description="Every option of provideErrorStack()." />
+  <LinkCard title="Messages & i18n" href="/guides/messages-i18n/" description="Catalog, formatters and translation strategies." />
+  <LinkCard title="Custom Error Component" href="/guides/custom-error-component/" description="Per-error and batch contracts." />
+  <LinkCard title="API Reference" href="/reference/api/" description="Complete list of exports and types." />
+</CardGrid>

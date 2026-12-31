@@ -1,0 +1,107 @@
+---
+title: Mensajes e i18n
+description: Orden de resolución de mensajes, catálogo default, formatters custom e internacionalización para <Badge text="ngx-error-stack" class="badge-angular" />.
+---
+
+import { Badge, Aside } from "@astrojs/starlight/components";
+
+## Orden de resolución
+
+`ErrorResolverService` resuelve cada error en este orden:
+
+1. **Formatter de Standard Schema** (solo para `kind: 'standardSchema'`): si `messages.standardSchema` está configurado, se usa primero. Recibe el error completo incluyendo `error.issue` (`code`, `message`, `path`). Si devuelve una cadena vacía o lanza un error, se cae al mensaje del issue.
+2. **Mensaje explícito** del schema de Signal Forms:
+   ```ts
+   required(path.email, { message: 'Necesitamos tu email para crear la cuenta' });
+   ```
+3. **Catálogo global** por `kind` de validador (ver abajo).
+4. **Fallback seguro:** `Invalid field (<kind>)`.
+
+`ErrorResolverService.resolveAll(errors)` resuelve todos los errores preservando el orden que devuelve Signal Forms.
+
+## Catálogo default
+
+`NGX_DEFAULT_ERROR_MESSAGES` se exporta y se fusiona automáticamente debajo de tus `messages`:
+
+| Clave       | Mensaje por defecto |
+| ----------- | ------------------- |
+| `required`  | `This field is required` |
+| `email`     | `Please enter a valid email address` |
+| `minLength` | `Minimum length is ${minLength} characters` |
+| `maxLength` | `Maximum length is ${maxLength} characters` |
+| `min`       | `Value must be at least ${min}` |
+| `max`       | `Value must be at most ${max}` |
+| `pattern`   | `Invalid format` |
+| `parse`     | `Please enter a valid value` |
+
+## Mensajes custom
+
+Los formatters reciben el objeto de error completo de Signal Forms, así que los parámetros del validador están disponibles para interpolar:
+
+```ts
+import { provideErrorStack } from 'ngx-error-stack';
+
+provideErrorStack({
+  messages: {
+    required: () => 'Campo obligatorio',
+    minLength: ({ minLength }) => `Mínimo ${minLength} caracteres`,
+    taken: ({ value }) => `${value} ya está registrado`,
+  },
+});
+```
+
+Tus entradas se fusionan automáticamente sobre el catálogo default, así que solo sobrescribes las claves que necesitas.
+
+## `@angular/localize` (en compilación)
+
+Añade `$localize` a los formatters que quieras localizar y usa el flujo estándar de Angular (`ng extract-i18n`, archivos de traducción, `ng build --localize`):
+
+```ts
+provideErrorStack({
+  messages: {
+    required: () => $localize`:@@errors.required:This field is required`,
+    minLength: ({ minLength }) =>
+      $localize`:@@errors.minLength:Minimum length is ${minLength}:minLength: characters`,
+  },
+});
+```
+
+<Aside type="note" title="Los defaults no se traducen solos">
+`@angular/localize` no traduce los mensajes default de la librería. Sobrescribe con `$localize` las claves que uses. Cada locale es un build separado, como en cualquier app con `@angular/localize`.
+</Aside>
+
+## i18n en runtime (Transloco, ngx-translate, ...)
+
+Pon la llamada al traductor dentro del formatter. Los formatters se evalúan dentro de un `computed`, así que leer un signal de traducción hace que los mensajes se actualicen reactivamente cuando cambia el idioma:
+
+```ts
+provideErrorStack({
+  messages: {
+    required: () => translate('errors.required'),
+  },
+});
+```
+
+## Traducir mensajes de Standard Schema / Zod
+
+Los issues de Zod llegan con su propio `message`, que se usa por defecto. Para centralizarlos o traducirlos, configura `messages.standardSchema`; recibe el error completo y tiene prioridad sobre el mensaje del issue:
+
+```ts
+provideErrorStack({
+  messages: {
+    standardSchema: (error) => {
+      const issue = (error as { issue?: { code?: string; message?: string } }).issue;
+      switch (issue?.code) {
+        case 'too_small':
+          return translate('errors.too_small');
+        case 'invalid_format':
+          return translate('errors.invalid_format');
+        default:
+          return issue?.message ?? 'Invalid value';
+      }
+    },
+  },
+});
+```
+
+También puedes localizar Zod con su propia configuración de locale; en ese caso sus mensajes ya llegan traducidos y `messages.standardSchema` es opcional.

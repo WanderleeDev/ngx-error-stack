@@ -1,0 +1,71 @@
+---
+title: Zod & Standard Schema
+description: Use validateStandardSchema() with Zod, Valibot or any Standard Schema library and show every issue.
+---
+
+import { Badge, Aside } from "@astrojs/starlight/components";
+
+Angular's Signal Forms exposes `validateStandardSchema(path, schema)` for Standard Schema-compatible validators. `ngx-error-stack` does not depend on Zod or Standard Schema: it only reads the error object structurally.
+
+## Example with Zod
+
+```ts
+import { Component, signal } from '@angular/core';
+import { FormField, FormRoot, form, validateStandardSchema } from '@angular/forms/signals';
+import { NgxErrorControlDirective, NgxErrorFormDirective } from 'ngx-error-stack';
+import { z } from 'zod';
+
+const signupSchema = z.object({
+  email: z.string().min(1, 'Email is required').email('Enter a valid email'),
+  password: z
+    .string()
+    .min(8, 'At least 8 characters')
+    .regex(/\d/, 'Include a number'),
+});
+
+@Component({
+  selector: 'app-signup',
+  imports: [FormRoot, FormField, NgxErrorFormDirective, NgxErrorControlDirective],
+  template: `
+    <form [formRoot]="signupForm" ngxErrorForm>
+      <input id="email" [formField]="signupForm.email" ngxErrorControl />
+      <input id="password" type="password" [formField]="signupForm.password" ngxErrorControl />
+    </form>
+  `,
+})
+export class SignupComponent {
+  readonly model = signal({ email: '', password: '' });
+  readonly signupForm = form(this.model, (path) => {
+    validateStandardSchema(path, signupSchema);
+  });
+}
+```
+
+```ts
+provideErrorStack({
+  errorDisplay: 'all',
+});
+```
+
+## How issues are mapped
+
+- Zod issues arrive with `kind: 'standardSchema'`, `issue.code`, `issue.message` and `issue.path`.
+- Each issue becomes an error on its field, so a field can have multiple errors (for example `too_small` and `invalid_format`).
+- Use `errorDisplay: 'all'` to display all of them. By default they are rendered inside a single container live region, in the schema's issue order.
+- Configure `messages.standardSchema` to centralize or translate the messages (see [Messages & i18n](/guides/messages-i18n/#translating-standard-schema--zod-messages)).
+
+<Aside type="tip" title="Ordering">
+The order is the issue order returned by the schema (for example Zod's). The library does not reorder errors and does not expose an `errorPriority` option.
+</Aside>
+
+## Supported libraries
+
+Any library implementing Standard Schema works (Zod, Valibot, ArkType, ...), because the resolver only reads `error.issue` structurally:
+
+```ts
+interface StandardSchemaIssueLike {
+  readonly code?: string;
+  readonly message?: string;
+  readonly path?: readonly unknown[];
+}
+```

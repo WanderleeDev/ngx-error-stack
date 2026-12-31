@@ -1,0 +1,80 @@
+---
+title: Configuración
+description: Opciones de configuración de <Badge text="ngx-error-stack" class="badge-angular" />.
+---
+
+import { Badge, Aside } from "@astrojs/starlight/components";
+
+Registra la librería una vez en tu `app.config.ts`:
+
+```ts
+import { ApplicationConfig } from '@angular/core';
+import { provideErrorStack } from 'ngx-error-stack';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideErrorStack({
+      showOn: 'touched-or-submit',
+      errorDisplay: 'all',
+      errorLiveRegion: 'container',
+      defaultErrorClass: 'text-sm text-red-600',
+      messages: {
+        taken: ({ value }) => `${value} ya está registrado`,
+      },
+    }),
+  ],
+};
+```
+
+`provideErrorStack()` tiene valores por defecto razonables aunque no lo llames, pero registrarlo se recomienda para centralizar mensajes y comportamiento.
+
+## Opciones
+
+| Opción                      | Tipo                                                       | Default                    | Descripción |
+| --------------------------- | ---------------------------------------------------------- | -------------------------- | ----------- |
+| `showOn`                    | `'touched' \| 'dirty' \| 'touched-or-submit' \| 'submit' \| 'immediate'` | `'touched-or-submit'` | Cuándo se hacen visibles los errores. |
+| `focusFirstInvalidOnSubmit` | `boolean`                                                  | `true`                     | Enfoca y hace scroll al primer control inválido al enviar. |
+| `defaultErrorClass`         | `string`                                                   | `'ngx-error-message'`      | Clase(s) CSS aplicadas a los nodos de error auto-inyectados. Acepta varias separadas por espacios. |
+| `messages`                  | `ErrorMessages` (`Record<string, (params) => string>`)     | `NGX_DEFAULT_ERROR_MESSAGES` | Catálogo global por `kind` de validador; se fusiona sobre el catálogo default. |
+| `errorDisplay`              | `'first' \| 'all'`                                         | `'first'`                  | Renderiza solo el primer error por campo o todos. |
+| `errorComponent`            | `NgxErrorComponentType \| null`                            | `null`                     | Componente propio que sustituye a los `<span>` por defecto. |
+| `errorLiveRegion`           | `'per-error' \| 'container'`                               | `'container'` con `errorDisplay: 'all'`, `'per-error'` con `'first'` | Cómo se anuncian varios errores visibles a lectores de pantalla. |
+| `submitAnnouncement`        | `boolean \| ((errorCount: number) => string)`              | `true`                     | Región live oculta `role="status"` dentro de `<form ngxErrorForm>` que anuncia el número de errores visibles al enviar. |
+
+## Notas
+
+- `focusFirstInvalidOnSubmit` usa los controles registrados con `ngxErrorControl` (orden DOM) y cae a `[aria-invalid="true"], .ng-invalid`.
+- `defaultErrorClass` solo aplica a los nodos de error por defecto, no a un `errorComponent` custom.
+- `errorLiveRegion: 'container'` renderiza un único `role="alert"` con un hijo por mensaje, así el lector anuncia el bloque completo y `aria-describedby` apunta a un solo id. Solo afecta a los nodos por defecto; un componente custom decide su propio markup (ver [Componente de error personalizado](/es/guides/custom-error-component/)).
+- `submitAnnouncement: false` desactiva la región live de submit. Pasa una función para localizar el mensaje:
+
+```ts
+provideErrorStack({
+  submitAnnouncement: (count) =>
+    count === 1 ? 'El formulario tiene 1 error' : `El formulario tiene ${count} errores`,
+});
+```
+
+## Overrides por formulario / por campo
+
+El token de configuración no tiene factory `providedIn: 'root'` a propósito, para que un injector creado más cerca del consumidor pueda sobrescribirlo. Útil en demos, tests o widgets aislados:
+
+```ts
+import { createEnvironmentInjector } from '@angular/core';
+import { provideErrorStack } from 'ngx-error-stack';
+
+const injector = createEnvironmentInjector(
+  [provideErrorStack({ showOn: 'immediate', errorDisplay: 'all' })],
+  parentInjector,
+);
+```
+
+En un control también puedes enlazar el flag de submit manualmente si no hay un `ngxErrorForm` ancestro:
+
+```html
+<input [ngxErrorControl]="form.email" [submitted]="submitted()" />
+```
+
+<Aside type="note" title="errorPriority no es parte de la API">
+Los errores se renderizan en el orden que devuelve Signal Forms (`errors()`): orden de registro de validadores para validadores nativos, u orden de issues del schema para `validateStandardSchema()`. Si necesitas otro orden, registra los validadores en ese orden en el schema.
+</Aside>

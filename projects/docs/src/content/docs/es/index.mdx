@@ -1,0 +1,60 @@
+---
+title: ngx-error-stack
+description: Motor de errores de validación accesible, signal-first y sin boilerplate para Angular Signal Forms.
+template: splash
+hero:
+  tagline: Motor de errores de validación accesible, signal-first y sin boilerplate para Angular Signal Forms. Configurado con un solo ng add.
+  image:
+    file: ../../../assets/banner-logo.png
+  actions:
+    - text: Inicio Rápido
+      link: /es/guides/quick-start/
+      icon: right-arrow
+    - text: Referencia API
+      link: /es/reference/api/
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+## Características
+
+<CardGrid stagger>
+	<Card title="Signal-first y zoneless" icon="puzzle">
+		Construido exclusivamente sobre `@angular/forms/signals` para Angular 21.2+ y 22. Sin `NgModule`, sin forms legacy y sin Zone.js.
+	</Card>
+	<Card title="100% headless" icon="approve-check-circle">
+		No impone CSS. Tú controlas el DOM y las clases; la librería solo inyecta los nodos de error y conecta el ARIA.
+	</Card>
+	<Card title="Accesible por defecto" icon="accessibility">
+		`role="alert"`, `aria-invalid`, `aria-describedby`, `aria-required`, soporte de grupos de radios, foco en el primer control inválido y anuncio al enviar.
+	</Card>
+	<Card title="Multi-error" icon="list">
+		Muestra el primer error por campo o todos con `errorDisplay: 'all'`, anunciados por defecto como un único live region contenedor.
+	</Card>
+	<Card title="Componentes de error propios" icon="pencil">
+		Sustituye el span por defecto por tu propio componente: modo por-error o batch (una instancia para todos los mensajes), detectado automáticamente.
+	</Card>
+	<Card title="Catálogo de mensajes + i18n" icon="translate">
+		Un catálogo default se fusiona con tus overrides. Traduce con `@angular/localize` o cualquier librería de i18n en runtime.
+	</Card>
+	<Card title="Resumen propio" icon="document">
+		`visibleErrors()` expone todos los errores visibles (`errorId`, `controlId`, `kind`, `message`, `label`, `focus()`) para que renderices el resumen que quieras.
+	</Card>
+	<Card title="Skill para agentes de IA" icon="open-book">
+		`ng add` configura `app.config.ts` y genera `.agents/skills/ngx-error-stack/SKILL.md` para Cursor, Claude Code, Windsurf y Gemini CLI.
+	</Card>
+</CardGrid>
+
+## Instalar ahora
+
+```bash
+ng add ngx-error-stack
+```
+
+<CardGrid>
+	<LinkCard title="Inicio Rápido" href="/es/guides/quick-start/" description="Errores de validación funcionando en menos de un minuto." />
+	<LinkCard title="Accesibilidad" href="/es/guides/accessibility/" description="Cada atributo ARIA, live region y comportamiento de foco explicado." />
+	<LinkCard title="Componente de error personalizado" href="/es/guides/custom-error-component/" description="Contratos por-error y batch para tu propia UI de errores." />
+	<LinkCard title="Referencia API" href="/es/reference/api/" description="Todos los exports, opciones de configuración y tipos." />
+</CardGrid>
