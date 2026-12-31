@@ -5,7 +5,7 @@ description: Usa el SKILL.md generado para que los agentes de código sigan las 
 
 import { Badge, FileTree, Aside } from "@astrojs/starlight/components";
 
-`ng add ngx-error-stack` genera una **Skill de agente de IA** estructurada para que asistentes como Cursor, Claude Code, Windsurf, Gemini CLI o Copilot escriban el manejo de errores de Signal Forms correcto a la primera.
+`ng add ngx-error-stack` genera una **Skill de agente de IA** estructurada para que asistentes como Cursor, Claude Code, Windsurf, Gemini CLI o Copilot escriban el manejo de errores de Signal Forms correcto a la primera. La generación es opcional: responde el prompt `[Y/n]` (o pasa `--skill` / `--no-skill`) durante el `ng add`.
 
 ## Estructura generada
 
@@ -14,7 +14,15 @@ import { Badge, FileTree, Aside } from "@astrojs/starlight/components";
   - skills/
     - ngx-error-stack/
       - SKILL.md
+      - references/
+        - api-reference.md
+        - accessibility.md
+        - i18n.md
+      - assets/
+        - error-summary.ts
 </FileTree>
+
+La skill es por niveles: `SKILL.md` contiene las reglas de interacción y patrones esenciales que los agentes cargan al activarse; `references/` y `assets/` guardan la API detallada, accesibilidad, i18n y un componente de resumen de errores listo para copiar, que se leen bajo demanda.
 
 ## Qué cubre la skill
 
@@ -24,10 +32,22 @@ import { Badge, FileTree, Aside } from "@astrojs/starlight/components";
 - Guía multi-error: `errorDisplay: 'all'` usa un live region contenedor por defecto.
 - Modo batch para componentes custom (`NgxErrorComponentBatchContract`).
 - Estrategias de i18n (`$localize` y traductores en runtime).
-- `visibleErrors()` para resúmenes propios.
+- `visibleErrors()` para resúmenes propios (con una implementación de referencia en `assets/error-summary.ts`).
+
+## Regenerar la skill
+
+`ng add` también añade el script npm `ngx-error-stack:skill`. Para crear o regenerar la skill en cualquier momento — sin re-ejecutar `ng add` — usa cualquiera de las dos opciones:
+
+```bash
+ng generate ngx-error-stack:skill --project app
+# o
+npm run ngx-error-stack:skill
+```
+
+El generador independiente lee las opciones actuales de `provideErrorStack(...)` del `app.config.ts` del proyecto si existen, y usa los valores por defecto de la librería en caso contrario.
 
 <Aside type="note" title="Generación idempotente">
-Ejecutar `ng add` de nuevo actualiza la llamada `provideErrorStack(...)` existente con las nuevas opciones y regenera el archivo de la skill. Si falta el archivo de la skill, vuelve a ejecutar `ng add ngx-error-stack` o copia la plantilla desde el repositorio de la librería.
+Ejecutar `ng add` de nuevo actualiza la llamada `provideErrorStack(...)` existente con las nuevas opciones y regenera la skill. Si faltan los archivos de la skill, ejecuta el generador independiente de arriba.
 </Aside>
 
 ## Consejos para agentes

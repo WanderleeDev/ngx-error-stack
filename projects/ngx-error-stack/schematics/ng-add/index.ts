@@ -1,17 +1,11 @@
 import {
-  MergeStrategy,
   Rule,
   SchematicContext,
   SchematicsException,
   Tree,
-  apply,
-  applyTemplates,
-  chain,
-  mergeWith,
-  move,
-  url,
 } from '@angular-devkit/schematics';
 import { patchAppConfig } from './app-config';
+import { generateSkill } from '../skill/index';
 import { NgAddErrorDisplay, NgAddShowOn, Schema } from './schema';
 
 interface ResolvedOptions {
@@ -30,7 +24,9 @@ interface WorkspaceProject {
  *
  * 1. Registers (or updates) `provideErrorStack()` in the selected project's
  *    `app.config.ts`, following delegated providers when needed.
- * 2. Generates `.agents/skills/ngx-error-stack/SKILL.md` with the configured defaults.
+ * 2. Adds an `ngx-error-stack:skill` npm script for regenerating the skill.
+ * 3. Generates `.agents/skills/ngx-error-stack/SKILL.md` (opt-in: prompt or
+ *    `--skill`, enabled by default) with the configured defaults.
  */
 export function ngAdd(options: Schema): Rule {
   return async (tree: Tree, context: SchematicContext) => {
@@ -100,20 +96,11 @@ export function ngAdd(options: Schema): Rule {
       );
     }
 
-    return chain([
-      mergeWith(
-        apply(url('./files'), [
-          applyTemplates({
-            project: projectName,
-            showOn: resolved.showOn,
-            errorDisplay: resolved.errorDisplay,
-            defaultErrorClass: resolved.defaultErrorClass,
-          }),
-          move('.'),
-        ]),
-        MergeStrategy.Overwrite,
-      ),
-    ]);
+    addSkillScript(tree, projectName, context);
+
+    if (options.skill !== false) {
+      generateSkill(tree, context, { project: projectName, ...resolved });
+    }
   };
 }
 
@@ -123,6 +110,34 @@ function buildProvideCall(options: ResolvedOptions): string {
 
 function escapeSingleQuotes(value: string): string {
   return value.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+}
+
+/**
+ * Adds an `ngx-error-stack:skill` npm script so the skill can be regenerated
+ * later with `ng generate ngx-error-stack:skill` without re-running `ng add`.
+ * Nx workspaces usually don't install the Angular CLI, so the script calls
+ * the runner that actually exists in the workspace.
+ */
+function addSkillScript(tree: Tree, projectName: string, context: SchematicContext): void {
+  if (!tree.exists('/package.json')) return;
+
+  let pkg: { scripts?: Record<string, string> };
+  try {
+    pkg = JSON.parse(tree.readText('/package.json'));
+  } catch {
+    return;
+  }
+
+  const runner = tree.exists('nx.json') ? 'nx' : 'ng';
+  const cmd = `${runner} generate ngx-error-stack:skill --project ${projectName}`;
+  pkg.scripts ??= {};
+
+  if (pkg.scripts['ngx-error-stack:skill'] !== cmd) {
+    const updated = pkg.scripts['ngx-error-stack:skill'] ? 'updated' : 'added';
+    pkg.scripts['ngx-error-stack:skill'] = cmd;
+    tree.overwrite('/package.json', `${JSON.stringify(pkg, null, 2)}\n`);
+    context.logger.info(`  package.json (ngx-error-stack:skill script ${updated})`);
+  }
 }
 
 interface AngularVersion {

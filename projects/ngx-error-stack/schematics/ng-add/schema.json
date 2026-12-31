@@ -82,6 +82,15 @@
         "type": "input",
         "message": "CSS class(es) for auto-injected error nodes (space-separated, e.g. text-sm text-red-600):"
       }
+    },
+    "skill": {
+      "type": "boolean",
+      "default": true,
+      "description": "Generate an AI Agent Skill (SKILL.md) in the project root.",
+      "x-prompt": {
+        "type": "confirmation",
+        "message": "Generate an AI Agent Skill (SKILL.md) in the project root?"
+      }
     }
   },
   "required": [

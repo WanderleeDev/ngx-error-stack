@@ -23,13 +23,14 @@ El schematic pregunta el proyecto destino y tres opciones (o pásalas como flags
 | `showOn`            | `touched`, `dirty`, `touched-or-submit`, `submit`, `immediate` | `touched-or-submit` | Cuándo se hacen visibles los errores.                         |
 | `errorDisplay`      | `first`, `all`                                                 | `first`             | Mostrar solo el primer error por campo o todos.               |
 | `defaultErrorClass` | `string` (clases separadas por espacios)                       | `ngx-error-message` | Clase(s) CSS aplicadas a los nodos de error auto-inyectados. |
+| `skill`             | boolean                                                        | `true`              | Genera la skill para agentes de IA (`SKILL.md` + references). |
 
 ```bash
 ng add ngx-error-stack --project app --showOn=submit --errorDisplay=all --defaultErrorClass="text-sm text-red-600"
 ```
 
 <Aside type="tip" title="¿Qué hace ng add?">
-Añade (o actualiza) `provideErrorStack(...)` en el `app.config.ts` del proyecto seleccionado — siguiendo providers delegados como `providers: appProviders` importado de otro archivo — y genera `.agents/skills/ngx-error-stack/SKILL.md` para agentes de IA. Ejecutarlo de nuevo actualiza la llamada existente con las nuevas opciones. Aborta con un mensaje claro en Angular menor que 21.2 o si el proyecto seleccionado parece una app NestJS.
+Añade (o actualiza) `provideErrorStack(...)` en el `app.config.ts` del proyecto seleccionado — siguiendo providers delegados como `providers: appProviders` importado de otro archivo — añade el script npm `ngx-error-stack:skill`, y genera `.agents/skills/ngx-error-stack/` para agentes de IA (opcional vía el prompt `[Y/n]` o `--skill`/`--no-skill`). Ejecutarlo de nuevo actualiza la llamada existente con las nuevas opciones. Aborta con un mensaje claro en Angular menor que 21.2 o si el proyecto seleccionado parece una app NestJS.
 </Aside>
 
 <Aside type="note" title="Instalación manual">

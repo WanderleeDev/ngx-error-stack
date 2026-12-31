@@ -34,7 +34,7 @@ Wiring validation messages by hand looks simple until accessibility, multiple er
 
 > **Lightweight by design**
 >
-> The npm package also ships the `ng-add` schematic and AI skill templates, so its download and unpacked size look larger than the runtime. None of that tooling reaches your app: the library is fully tree-shakeable and has **zero third-party runtime dependencies** (only `tslib`). `@angular-devkit/schematics` and `@schematics/angular` are used exclusively by `ng add` and are never imported by your application bundle.
+> The npm package also ships the `ng-add` and `skill` schematics, so its download and unpacked size look larger than the runtime. None of that tooling reaches your app: the library is fully tree-shakeable and has **zero third-party runtime dependencies** (only `tslib`). `@angular-devkit/schematics` and `@schematics/angular` are used exclusively by `ng add` and are never imported by your application bundle.
 
 ---
 
@@ -69,8 +69,17 @@ The schematic asks for the target project and three options (or pass them as fla
 | `showOn`            | `touched`, `dirty`, `touched-or-submit`, `submit`, `immediate` | `touched-or-submit` | When validation errors become visible.                  |
 | `errorDisplay`      | `first`, `all`                                                 | `first`             | Show only the first error per field or every error.     |
 | `defaultErrorClass` | `string` (space-separated classes)                             | `ngx-error-message` | CSS class(es) applied to the auto-injected error nodes. |
+| `skill`             | boolean                                                        | `true`              | Generate the AI agent skill (`SKILL.md` + references).  |
 
-It adds (or updates) `provideErrorStack(...)` in the selected project's `app.config.ts` — using AST patching that follows delegated providers (`providers: appProviders` imported from another file) — and generates `.agents/skills/ngx-error-stack/SKILL.md` for AI agents. Requires Angular 21.2+.
+It adds (or updates) `provideErrorStack(...)` in the selected project's `app.config.ts` — using AST patching that follows delegated providers (`providers: appProviders` imported from another file) — adds an `ngx-error-stack:skill` npm script, and generates `.agents/skills/ngx-error-stack/` for AI agents (`--skill`/`--no-skill`, enabled by default). Requires Angular 21.2+.
+
+Regenerate the skill at any time without re-running `ng add`:
+
+```bash
+ng generate ngx-error-stack:skill --project app
+# or
+npm run ngx-error-stack:skill
+```
 
 ```bash
 ng add ngx-error-stack --project app --showOn=submit --errorDisplay=all --defaultErrorClass="text-sm text-red-600"

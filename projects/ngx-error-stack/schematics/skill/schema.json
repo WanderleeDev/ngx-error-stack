@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "$id": "NgxErrorStackSkill",
+  "title": "ngx-error-stack skill",
+  "type": "object",
+  "properties": {
+    "project": {
+      "type": "string",
+      "description": "The name of the Angular project.",
+      "x-prompt": "Which project should receive the ngx-error-stack skill?",
+      "$default": {
+        "$source": "projectName"
+      }
+    }
+  },
+  "required": []
+}

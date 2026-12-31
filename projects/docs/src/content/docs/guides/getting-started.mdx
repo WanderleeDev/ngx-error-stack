@@ -38,14 +38,21 @@ The primary entry point re-exports `ngx-error-stack/core`, so applications norma
 ## What does `ng add` do?
 
 1. **Configures `app.config.ts`**: adds (or updates) `provideErrorStack({ showOn, errorDisplay, defaultErrorClass })` in the selected project's `app.config.ts`. It uses TypeScript AST patching, follows delegated providers (`providers: appProviders` imported from another file) and falls back to Angular's `addRootProvider` utility. Running it again updates the existing call with the new options.
-2. **Generates the AI Agent Skill**: creates `.agents/skills/ngx-error-stack/SKILL.md` so AI agents follow the library conventions (ARIA, i18n, multi-error, custom components).
-3. **Validates the Angular version**: aborts with a clear message when Angular is below 21.2.
+2. **Adds the `ngx-error-stack:skill` npm script** so the AI agent skill can be regenerated at any time.
+3. **Generates the AI Agent Skill** (opt-in via the `[Y/n]` prompt or `--skill`/`--no-skill`, enabled by default): creates `.agents/skills/ngx-error-stack/` with `SKILL.md`, detailed `references/` (API, accessibility, i18n) and an `assets/` error summary example, so AI agents follow the library conventions (ARIA, i18n, multi-error, custom components).
+4. **Validates the Angular version**: aborts with a clear message when Angular is below 21.2.
 
 <FileTree>
 - .agents/
   - skills/
     - ngx-error-stack/
       - SKILL.md
+      - references/
+        - api-reference.md
+        - accessibility.md
+        - i18n.md
+      - assets/
+        - error-summary.ts
 - src/
   - app/
     - app.config.ts

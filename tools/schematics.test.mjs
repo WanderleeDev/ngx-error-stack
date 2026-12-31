@@ -10,7 +10,12 @@ const { SchematicTestRunner } = require('@angular-devkit/schematics/testing');
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const collectionPath = resolve(root, 'dist/ngx-error-stack/schematics/collection.json');
-const SKILL_PATH = '/.agents/skills/ngx-error-stack/SKILL.md';
+const SKILL_ROOT = '/.agents/skills/ngx-error-stack';
+const SKILL_PATH = `${SKILL_ROOT}/SKILL.md`;
+const SKILL_API_PATH = `${SKILL_ROOT}/references/api-reference.md`;
+const SKILL_A11Y_PATH = `${SKILL_ROOT}/references/accessibility.md`;
+const SKILL_I18N_PATH = `${SKILL_ROOT}/references/i18n.md`;
+const SKILL_SUMMARY_PATH = `${SKILL_ROOT}/assets/error-summary.ts`;
 const APP_CONFIG_PATH = '/projects/app/src/app/app.config.ts';
 const PROVIDERS_PATH = '/projects/app/src/app/app.providers.ts';
 
@@ -73,16 +78,35 @@ test('configures the selected app.config.ts and generates SKILL.md', async () =>
     skill,
     /display strategy `touched`, error display `first`, default error class `ngx-error-message`/,
   );
-  assert.match(skill, /Internationalization \(i18n\)/);
-  assert.match(skill, /@angular\/localize/);
   assert.match(skill, /errorDisplay/);
   assert.match(skill, /visibleErrors\(\)/);
-  assert.match(skill, /role="alert"/);
   assert.match(skill, /NgxErrorComponentBatchContract/);
-  assert.match(skill, /container live region/);
+  assert.match(skill, /references\/api-reference\.md/);
+  assert.match(skill, /assets\/error-summary\.ts/);
   assert.doesNotMatch(skill, /errorLiveRegion/);
   assert.doesNotMatch(skill, /base language/);
   assert.doesNotMatch(skill, /NGX_ERROR_MESSAGES_ES/);
+
+  const api = tree.readContent(SKILL_API_PATH);
+  assert.match(api, /provideErrorStack\(config\?\)/);
+  assert.match(api, /focusFirstInvalidOnSubmit/);
+  assert.match(api, /ErrorSummaryItem/);
+  assert.match(api, /NgxErrorComponentBatchContract/);
+  assert.match(api, /container live region|errorDisplay: 'all'/);
+
+  const a11y = tree.readContent(SKILL_A11Y_PATH);
+  assert.match(a11y, /role="alert"/);
+  assert.match(a11y, /role="status"/);
+  assert.match(a11y, /radiogroup/);
+
+  const i18n = tree.readContent(SKILL_I18N_PATH);
+  assert.match(i18n, /Internationalization \(i18n\)/);
+  assert.match(i18n, /@angular\/localize/);
+
+  const summary = tree.readContent(SKILL_SUMMARY_PATH);
+  assert.match(summary, /visibleErrors\(\)/);
+  assert.match(summary, /error\.focus\(\)/);
+  assert.match(summary, /input\.required<NgxErrorFormDirective>/);
 });
 
 test('uses touched-or-submit defaults when only the project is provided', async () => {
@@ -363,4 +387,98 @@ test('configures Angular 21.2 and 22 workspaces with the Signal Forms entry poin
     assert.match(skill, /\[formField\]/);
     assert.doesNotMatch(skill, /Reactive Forms/);
   }
+});
+
+function runSkill(tree, options = {}) {
+  const runner = new SchematicTestRunner('ngx-error-stack', collectionPath);
+  return runner.runSchematic('skill', options, tree);
+}
+
+test('skips the skill files when skill is false but still adds the npm script', async () => {
+  const tree = seedWorkspace();
+  tree.create('/package.json', JSON.stringify({ name: 'app', scripts: {} }));
+
+  const result = await runNgAdd(tree, { project: 'app', skill: false });
+
+  assert.ok(!result.exists(SKILL_PATH));
+  assert.ok(!result.exists(SKILL_API_PATH));
+  const pkg = JSON.parse(result.readContent('/package.json'));
+  assert.equal(pkg.scripts['ngx-error-stack:skill'], 'ng generate ngx-error-stack:skill --project app');
+});
+
+test('adds the ngx-error-stack:skill npm script on ng-add', async () => {
+  const tree = seedWorkspace();
+  tree.create('/package.json', JSON.stringify({ name: 'app', scripts: {} }));
+
+  const result = await runNgAdd(tree, { project: 'app' });
+
+  const pkg = JSON.parse(result.readContent('/package.json'));
+  assert.equal(pkg.scripts['ngx-error-stack:skill'], 'ng generate ngx-error-stack:skill --project app');
+  assert.ok(result.exists(SKILL_PATH));
+});
+
+test('uses the nx runner for the skill script in an Nx workspace', async () => {
+  const tree = seedWorkspace();
+  tree.create('/package.json', JSON.stringify({ name: 'app', scripts: {} }));
+  tree.create('/nx.json', '{}');
+
+  const result = await runNgAdd(tree, { project: 'app' });
+
+  const pkg = JSON.parse(result.readContent('/package.json'));
+  assert.equal(pkg.scripts['ngx-error-stack:skill'], 'nx generate ngx-error-stack:skill --project app');
+});
+
+test('updates the skill npm script when the project changes', async () => {
+  const tree = seedWorkspace();
+  tree.create(
+    '/package.json',
+    JSON.stringify({ scripts: { 'ngx-error-stack:skill': 'ng generate ngx-error-stack:skill --project old' } }),
+  );
+
+  const result = await runNgAdd(tree, { project: 'app' });
+
+  const pkg = JSON.parse(result.readContent('/package.json'));
+  assert.equal(pkg.scripts['ngx-error-stack:skill'], 'ng generate ngx-error-stack:skill --project app');
+});
+
+test('the standalone skill schematic generates the full skill', async () => {
+  const tree = await runSkill(seedWorkspace(), { project: 'app' });
+
+  const skill = tree.readContent(SKILL_PATH);
+  assert.match(skill, /name: ngx-error-stack/);
+  assert.match(skill, /for project `app`/);
+  assert.match(skill, /display strategy `touched-or-submit`/);
+
+  assert.ok(tree.exists(SKILL_API_PATH));
+  assert.ok(tree.exists(SKILL_A11Y_PATH));
+  assert.ok(tree.exists(SKILL_I18N_PATH));
+  assert.ok(tree.exists(SKILL_SUMMARY_PATH));
+});
+
+test('the standalone skill schematic reads the current configuration from app.config.ts', async () => {
+  const tree = seedWorkspace();
+  tree.overwrite(
+    APP_CONFIG_PATH,
+    `import { ApplicationConfig } from '@angular/core';
+import { provideErrorStack } from 'ngx-error-stack';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideErrorStack({ showOn: 'submit', errorDisplay: 'all', defaultErrorClass: 'text-red-600' })],
+};
+`,
+  );
+
+  const result = await runSkill(tree, { project: 'app' });
+
+  const skill = result.readContent(SKILL_PATH);
+  assert.match(skill, /display strategy `submit`, error display `all`, default error class `text-red-600`/);
+});
+
+test('the standalone skill schematic updates an existing skill', async () => {
+  const first = await runSkill(seedWorkspace(), { project: 'app' });
+  const second = await runSkill(first, { project: 'app' });
+
+  const skill = second.readContent(SKILL_PATH);
+  assert.match(skill, /name: ngx-error-stack/);
+  assert.equal(second.readContent(SKILL_PATH).match(/name: ngx-error-stack/g)?.length, 1);
 });

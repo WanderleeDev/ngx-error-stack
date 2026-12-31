@@ -2,9 +2,14 @@
   "$schema": "../../../node_modules/@angular-devkit/schematics/collection-schema.json",
   "schematics": {
     "ng-add": {
-      "description": "Configure ngx-error-stack in app.config.ts and generate the AI agent SKILL.md.",
+      "description": "Configure ngx-error-stack in app.config.ts and optionally generate the AI agent SKILL.md.",
       "factory": "./ng-add/index#ngAdd",
       "schema": "./ng-add/schema.json"
+    },
+    "skill": {
+      "description": "Generate an AI Agent Skill (SKILL.md) in the project root.",
+      "factory": "./skill/index#skill",
+      "schema": "./skill/schema.json"
     }
   }
 }

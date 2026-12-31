@@ -9,7 +9,7 @@ const distDir = resolve(root, 'dist/ngx-error-stack/schematics');
 const assets = [
   'collection.json',
   'ng-add/schema.json',
-  'ng-add/files/.agents/skills/ngx-error-stack/SKILL.md.template',
+  'skill/schema.json',
 ];
 
 for (const asset of assets) {

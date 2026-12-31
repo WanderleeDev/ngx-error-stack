@@ -10,4 +10,6 @@ export interface Schema {
   errorDisplay?: NgAddErrorDisplay;
   /** CSS class(es) applied to auto-injected error nodes (space-separated). */
   defaultErrorClass?: string;
+  /** Whether to generate the AI agent skill. */
+  skill?: boolean;
 }
