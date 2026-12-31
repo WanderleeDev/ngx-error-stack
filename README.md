@@ -1,6 +1,6 @@
 # NgxErrorStack Workspace 🏗️
 
-Welcome to the monorepo workspace for **ngx-error-stack**. This repository contains the core library, its schematics, the interactive demo app, and the official Astro/Starlight documentation site.
+Welcome to the monorepo workspace for **ngx-error-stack**. This repository contains the core library, its schematics, and the official Astro/Starlight documentation site.
 
 ---
 
@@ -8,7 +8,6 @@ Welcome to the monorepo workspace for **ngx-error-stack**. This repository conta
 
 *   **[`projects/ngx-error-stack/`](./projects/ngx-error-stack/)** - The core Angular library source code.
 *   **[`projects/ngx-error-stack/schematics/`](./projects/ngx-error-stack/schematics/)** - Angular CLI schematics to automate library setup (`ng add`) and generate the AI agent `SKILL.md`.
-*   **[`projects/demo/`](./projects/demo/)** - Interactive Signal Forms demo and live playground, available at [ngx-error-stack-dev.wanderlee.site](https://ngx-error-stack-dev.wanderlee.site/).
 *   **[`projects/docs/`](./projects/docs/)** - Official documentation site built with Astro + Starlight, available at [ngx-error-stack-docs.wanderlee.site](https://ngx-error-stack-docs.wanderlee.site/).
 
 ---
@@ -28,12 +27,12 @@ Run these commands from the root directory:
 
 | Task | Command | Description |
 | ---- | ------- | ----------- |
-| **Start Demo** | `npm start` | Builds the library and serves the interactive demo app. |
+| **Start Docs** | `npm start` | Launches the local Astro dev server for the documentation site. |
 | **Build Library** | `npm run build` | Compiles the library and its schematics into `dist/ngx-error-stack/`. |
 | **Build Docs** | `npm run docs:build` | Builds the static documentation site into `projects/docs/dist/`. |
-| **Dev Docs** | `npm run docs:dev` | Launches the local Astro dev server for the documentation site. |
-| **Run Tests** | `npm run test:all` | Runs the library, schematics, and demo test suites. |
+| **Run Tests** | `npm run test:all` | Runs the library and schematics test suites. |
 | **Pack** | `npm run pack` | Builds the library and creates the npm tarball. |
+| **Release** | `npm run release` | Bumps the version, updates `CHANGELOG.md` and creates the release tag. |
 
 ---
 

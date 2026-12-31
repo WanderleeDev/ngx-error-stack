@@ -8,7 +8,7 @@
 
 `ngx-error-stack` is the validation companion of the `ngx-*-stack` family. It is built exclusively on top of `@angular/forms/signals` for Angular 21.2+ and 22, works without Zone.js, ships no CSS, and takes care of the accessibility wiring (`role="alert"`, `aria-invalid`, `aria-describedby`, focus management) for you.
 
-[📚 Documentation](https://ngx-error-stack-docs.wanderlee.site/) · [🎮 Live Demo](https://ngx-error-stack-dev.wanderlee.site/) · [⭐ Star on GitHub](https://github.com/WanderleeDev/ngx-error-stack)
+[📚 Documentation](https://ngx-error-stack-docs.wanderlee.site/) · [⭐ Star on GitHub](https://github.com/WanderleeDev/ngx-error-stack)
 
 ![ngx-error-stack banner](https://raw.githubusercontent.com/WanderleeDev/ngx-error-stack/refs/heads/main/projects/docs/public/banner.png)
 
@@ -34,7 +34,7 @@ Wiring validation messages by hand looks simple until accessibility, multiple er
 
 > **Lightweight by design**
 >
-> The npm package also ships the `ng-add` schematic and AI skill templates, so its download and unpacked size look larger than the runtime. None of that tooling reaches your app: the library is fully tree-shakeable and has **zero third-party runtime dependencies** besides `tslib` (and the schematic tooling, which is build-time only).
+> The npm package also ships the `ng-add` schematic and AI skill templates, so its download and unpacked size look larger than the runtime. None of that tooling reaches your app: the library is fully tree-shakeable and has **zero third-party runtime dependencies** (only `tslib`). `@angular-devkit/schematics` and `@schematics/angular` are used exclusively by `ng add` and are never imported by your application bundle.
 
 ---
 
