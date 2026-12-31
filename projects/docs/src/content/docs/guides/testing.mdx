@@ -44,11 +44,11 @@ it('shows the required errors and focuses the first invalid control', async () =
 
 - `role="alert"` nodes exist with the expected text.
 - With `errorDisplay: 'all'` the default is a **container**: `span[role="alert"] > span` holds one child per message, and `aria-describedby` points to the container id.
-- With `errorDisplay: 'first'` (or a per-error custom component) there is one `role="alert"` node per visible message, each with its own id.
+- With `errorDisplay: 'first'` (built-in nodes) there is one `role="alert"` node per visible message, each with its own id.
 - `aria-invalid="true"` and `aria-describedby` on the control (or on the `<fieldset>` for radio/checkbox groups).
 - `aria-required="true"` on fields with a `required` validator.
 - Custom components: assert `[id]="errorId()"` resolves (`document.getElementById(describedBy)` is your component's element) and that `role="alert"` is present.
-- Batch components: `errorId()` is the container id and `errorIds()` are `${errorId}-1`, `${errorId}-2`, ... matching `visibleErrors()`.
+- Custom components: `errorId()` is the container id and `errorIds()` are `${errorId}-1`, `${errorId}-2`, ... matching `visibleErrors()`.
 
 ## Repository scripts
 
@@ -61,5 +61,5 @@ npm run test:all        # all of the above
 ```
 
 <Aside type="tip" title="Deterministic ids">
-Injected error ids are deterministic per instance (`ngx-error-N`, `ngx-error-N-2`, ...). In batch mode the container is `ngx-error-N` and each message item is `ngx-error-N-1`, `ngx-error-N-2`, ... — never duplicate ids.
+Injected error ids are deterministic per instance (`ngx-error-N`, `ngx-error-N-2`, ...). With a custom error component the container is `ngx-error-N` and each message item is `ngx-error-N-1`, `ngx-error-N-2`, ... — never duplicate ids.
 </Aside>

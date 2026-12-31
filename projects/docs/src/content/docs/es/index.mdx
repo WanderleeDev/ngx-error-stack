@@ -16,6 +16,9 @@ hero:
 ---
 
 import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import HomeBanner from '../../../components/HomeBanner.astro';
+
+<HomeBanner />
 
 ## Características
 
@@ -33,7 +36,7 @@ import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 		Muestra el primer error por campo o todos con `errorDisplay: 'all'`, anunciados por defecto como un único live region contenedor.
 	</Card>
 	<Card title="Componentes de error propios" icon="pencil">
-		Sustituye el span por defecto por tu propio componente: modo por-error o batch (una instancia para todos los mensajes), detectado automáticamente.
+		Sustituye el span por defecto por tu propio componente: un contenedor por campo que recibe todos los mensajes visibles.
 	</Card>
 	<Card title="Catálogo de mensajes + i18n" icon="translate">
 		Un catálogo default se fusiona con tus overrides. Traduce con `@angular/localize` o cualquier librería de i18n en runtime.

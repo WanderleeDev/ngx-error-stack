@@ -62,7 +62,7 @@ The primary entry point re-exports `ngx-error-stack/core`, so applications norma
 
 The library has three moving pieces:
 
-1. **Configuration** — `provideErrorStack()` registers the resolved config in the `NGX_ERROR_STACK_CONFIG` token (showOn, messages, errorDisplay, live region, custom component, submit announcement).
+1. **Configuration** — `provideErrorStack()` registers the resolved config in the `NGX_ERROR_STACK_CONFIG` token (showOn, messages, errorDisplay, custom component, submit announcement).
 2. **Form directive** — `ngxErrorForm` tracks the submit state, focuses the first invalid control, announces the error count and exposes `visibleErrors()`.
 3. **Control directive** — `ngxErrorControl` reads the field state, resolves messages, injects the error node(s) and wires ARIA on the control.
 

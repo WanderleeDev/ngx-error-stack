@@ -44,11 +44,11 @@ it('muestra los errores requeridos y enfoca el primer control inválido', async 
 
 - Nodos `role="alert"` con el texto esperado.
 - Con `errorDisplay: 'all'` el default es un **contenedor**: `span[role="alert"] > span` tiene un hijo por mensaje y `aria-describedby` apunta al id del contenedor.
-- Con `errorDisplay: 'first'` (o un componente custom por-error) hay un nodo `role="alert"` por cada mensaje visible, cada uno con su id.
+- Con `errorDisplay: 'first'` (nodos integrados) hay un nodo `role="alert"` por cada mensaje visible, cada uno con su id.
 - `aria-invalid="true"` y `aria-describedby` en el control (o en el `<fieldset>` para grupos de radios/checkboxes).
 - `aria-required="true"` en campos con validador `required`.
 - Componentes custom: verifica que `[id]="errorId()"` resuelve (`document.getElementById(describedBy)` es el elemento de tu componente) y que `role="alert"` está presente.
-- Componentes batch: `errorId()` es el id del contenedor y `errorIds()` son `${errorId}-1`, `${errorId}-2`, ... coincidiendo con `visibleErrors()`.
+- Componentes custom: `errorId()` es el id del contenedor y `errorIds()` son `${errorId}-1`, `${errorId}-2`, ... coincidiendo con `visibleErrors()`.
 
 ## Scripts del repositorio
 
@@ -61,5 +61,5 @@ npm run test:all        # todo lo anterior
 ```
 
 <Aside type="tip" title="Ids deterministas">
-Los ids de error inyectados son deterministas por instancia (`ngx-error-N`, `ngx-error-N-2`, ...). En modo batch el contenedor es `ngx-error-N` y cada item es `ngx-error-N-1`, `ngx-error-N-2`, ... — nunca hay ids duplicados.
+Los ids de error inyectados son deterministas por instancia (`ngx-error-N`, `ngx-error-N-2`, ...). Con un componente de error custom el contenedor es `ngx-error-N` y cada item es `ngx-error-N-1`, `ngx-error-N-2`, ... — nunca hay ids duplicados.
 </Aside>

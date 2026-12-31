@@ -62,7 +62,7 @@ El entry point principal re-exporta `ngx-error-stack/core`, así que normalmente
 
 La librería tiene tres piezas:
 
-1. **Configuración** — `provideErrorStack()` registra la configuración resuelta en el token `NGX_ERROR_STACK_CONFIG` (showOn, mensajes, errorDisplay, live region, componente custom, anuncio de submit).
+1. **Configuración** — `provideErrorStack()` registra la configuración resuelta en el token `NGX_ERROR_STACK_CONFIG` (showOn, mensajes, errorDisplay, componente custom, anuncio de submit).
 2. **Directiva de formulario** — `ngxErrorForm` sigue el estado de submit, enfoca el primer control inválido, anuncia el conteo de errores y expone `visibleErrors()`.
 3. **Directiva de control** — `ngxErrorControl` lee el estado del campo, resuelve los mensajes, inyecta el nodo o nodos de error y conecta el ARIA en el control.
 
