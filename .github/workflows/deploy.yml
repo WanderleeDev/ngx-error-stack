@@ -49,37 +49,40 @@ jobs:
 
       - name: Attach custom domain (idempotent)
         if: ${{ github.event_name != 'pull_request' }}
+        continue-on-error: true
         run: |
-          set -euo pipefail
+          set -uo pipefail
           ACCOUNT_ID="${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"
           TOKEN="${{ secrets.CLOUDFLARE_API_TOKEN }}"
           DOMAIN="ngx-error-stack-docs.wanderlee.site"
 
           # Attach the domain to the Pages project (ignored if already attached).
-          curl -sf -X POST "https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/pages/projects/ngx-error-stack-docs/domains" \
+          ATTACH=$(curl -s -X POST "https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/pages/projects/ngx-error-stack-docs/domains" \
             -H "Authorization: Bearer ${TOKEN}" \
             -H "Content-Type: application/json" \
-            --data "{\"name\":\"${DOMAIN}\"}" > /dev/null || echo "Domain already attached or attach skipped."
+            --data "{\"name\":\"${DOMAIN}\"}" || true)
+          echo "Attach domain: $(echo "$ATTACH" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const j=JSON.parse(d);console.log(j.success?'ok':(j.errors?.[0]?.message??'unknown error'))}catch{console.log('non-JSON response')}}")"
 
           # Create the proxied CNAME record only when it does not exist yet.
-          ZONE_ID=$(curl -sf "https://api.cloudflare.com/client/v4/zones?name=wanderlee.site" \
-            -H "Authorization: Bearer ${TOKEN}" \
-            | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{console.log(JSON.parse(d).result[0]?.id||'')}catch{console.log('')}})")
-          if [ -n "$ZONE_ID" ]; then
-            EXISTS=$(curl -sf "https://api.cloudflare.com/client/v4/zones/${ZONE_ID}/dns_records?name=${DOMAIN}" \
+          ZONES=$(curl -s "https://api.cloudflare.com/client/v4/zones?name=wanderlee.site" \
+            -H "Authorization: Bearer ${TOKEN}" || true)
+          ZONE_ID=$(echo "$ZONES" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{console.log(JSON.parse(d).result?.[0]?.id||'')}catch{console.log('')}})")
+          if [ -z "$ZONE_ID" ]; then
+            echo "Zone wanderlee.site not accessible with this token; create the CNAME manually in the Cloudflare dashboard."
+            exit 0
+          fi
+
+          RECORDS=$(curl -s "https://api.cloudflare.com/client/v4/zones/${ZONE_ID}/dns_records?name=${DOMAIN}" \
+            -H "Authorization: Bearer ${TOKEN}" || true)
+          EXISTS=$(echo "$RECORDS" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{console.log(JSON.parse(d).result.length)}catch{console.log('1')}})")
+          if [ "$EXISTS" = "0" ]; then
+            CREATED=$(curl -s -X POST "https://api.cloudflare.com/client/v4/zones/${ZONE_ID}/dns_records" \
               -H "Authorization: Bearer ${TOKEN}" \
-              | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{console.log(JSON.parse(d).result.length)}catch{console.log('1')}})")
-            if [ "$EXISTS" = "0" ]; then
-              curl -sf -X POST "https://api.cloudflare.com/client/v4/zones/${ZONE_ID}/dns_records" \
-                -H "Authorization: Bearer ${TOKEN}" \
-                -H "Content-Type: application/json" \
-                --data "{\"type\":\"CNAME\",\"name\":\"${DOMAIN}\",\"content\":\"ngx-error-stack-docs.pages.dev\",\"proxied\":true}" > /dev/null \
-                && echo "CNAME record created for ${DOMAIN}."
-            else
-              echo "DNS record for ${DOMAIN} already exists."
-            fi
+              -H "Content-Type: application/json" \
+              --data "{\"type\":\"CNAME\",\"name\":\"${DOMAIN}\",\"content\":\"ngx-error-stack-docs.pages.dev\",\"proxied\":true}" || true)
+            echo "Create CNAME: $(echo "$CREATED" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const j=JSON.parse(d);console.log(j.success?'ok':(j.errors?.[0]?.message??'unknown error'))}catch{console.log('non-JSON response')}}")"
           else
-            echo "Zone wanderlee.site not found with this token; create the CNAME manually."
+            echo "DNS record for ${DOMAIN} already exists."
           fi
 
       - name: Deploy to Cloudflare Pages
