@@ -61,7 +61,7 @@ jobs:
             -H "Authorization: Bearer ${TOKEN}" \
             -H "Content-Type: application/json" \
             --data "{\"name\":\"${DOMAIN}\"}" || true)
-          echo "Attach domain: $(echo "$ATTACH" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const j=JSON.parse(d);console.log(j.success?'ok':(j.errors?.[0]?.message??'unknown error'))}catch{console.log('non-JSON response')}}")"
+          echo "Attach domain response: ${ATTACH:0:300}"
 
           # Create the proxied CNAME record only when it does not exist yet.
           ZONES=$(curl -s "https://api.cloudflare.com/client/v4/zones?name=wanderlee.site" \
@@ -74,15 +74,16 @@ jobs:
 
           RECORDS=$(curl -s "https://api.cloudflare.com/client/v4/zones/${ZONE_ID}/dns_records?name=${DOMAIN}" \
             -H "Authorization: Bearer ${TOKEN}" || true)
-          EXISTS=$(echo "$RECORDS" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{console.log(JSON.parse(d).result.length)}catch{console.log('1')}})")
+          echo "DNS records response: ${RECORDS:0:300}"
+          EXISTS=$(echo "$RECORDS" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const j=JSON.parse(d);console.log(j.success?String(j.result.length):'error')}catch{console.log('error')}})")
           if [ "$EXISTS" = "0" ]; then
             CREATED=$(curl -s -X POST "https://api.cloudflare.com/client/v4/zones/${ZONE_ID}/dns_records" \
               -H "Authorization: Bearer ${TOKEN}" \
               -H "Content-Type: application/json" \
               --data "{\"type\":\"CNAME\",\"name\":\"${DOMAIN}\",\"content\":\"ngx-error-stack-docs.pages.dev\",\"proxied\":true}" || true)
-            echo "Create CNAME: $(echo "$CREATED" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const j=JSON.parse(d);console.log(j.success?'ok':(j.errors?.[0]?.message??'unknown error'))}catch{console.log('non-JSON response')}}")"
+            echo "Create CNAME response: ${CREATED:0:300}"
           else
-            echo "DNS record for ${DOMAIN} already exists."
+            echo "DNS record lookup failed or record exists (result: ${EXISTS})."
           fi
 
       - name: Deploy to Cloudflare Pages
